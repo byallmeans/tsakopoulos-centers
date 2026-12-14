@@ -1,0 +1,60 @@
+---
+// Pages edited in WordPress under "Center pages": Visit, About, Leasing and any others.
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import HoursTable from '../components/HoursTable.astro';
+import { getSite, cityLine, directionsUrl, stripHtml, type Page } from '../lib/site';
+import { centerAsset } from '../lib/assets';
+import { breadcrumbs, centerSchema, graph } from '../lib/schema';
+
+export async function getStaticPaths() {
+  const site = await getSite();
+  return site.pages
+    .filter((p) => !['directory', '404'].includes(p.slug))
+    .map((page) => ({ params: { page: page.slug }, props: { page } }));
+}
+
+const { page } = Astro.props as { page: Page };
+const site = await getSite();
+const c = site.center;
+const isVisit = page.slug === 'visit';
+const photo = isVisit ? centerAsset('visit') : undefined;
+const description = page.seoDescription ?? stripHtml(page.html).slice(0, 155);
+const crumbs = [{ name: 'Home', path: '/' }, { name: page.title, path: page.path }];
+const schema = isVisit ? graph(centerSchema(site, Astro.site!), breadcrumbs(Astro.site!, crumbs)) : graph(breadcrumbs(Astro.site!, crumbs));
+---
+<Base site={site} title={page.seoTitle ?? `${page.title} | ${c.name}`} description={description} schema={schema}>
+  <article class="wrap page">
+    <h1>{page.title}</h1>
+    <div class="page__grid">
+      <div class="prose" set:html={page.html} />
+      {isVisit && (
+        <aside class="page__card" aria-label="Address and hours">
+          <h2>Address</h2>
+          <address>{c.address.street}<br />{cityLine(site)}</address>
+          <h2>Center hours</h2>
+          <HoursTable hours={c.hours} />
+          {c.hoursNote && <p>{c.hoursNote}.</p>}
+          <a class="button button--primary" href={directionsUrl(site)}>Get directions <Icon name="arrow" /></a>
+        </aside>
+      )}
+    </div>
+    {photo && <Image class="page__photo" src={photo} alt={`${c.name} storefronts and parking`} widths={[640, 1200, 1800]} sizes="(min-width: 80rem) 80rem, 100vw" />}
+  </article>
+</Base>
+
+<style>
+  .page { padding-block: 3.5rem 5rem; }
+  .page h1 { font-size: var(--step-4); max-width: 12em; margin-bottom: 2.5rem; }
+  .page__grid { display: grid; grid-template-columns: 1fr minmax(16rem, 22rem); gap: clamp(2rem, 6vw, 5rem); align-items: start; }
+  .page__grid:has(> :only-child) { grid-template-columns: 1fr; }
+  .prose { font-size: var(--step-1); }
+  .page__card { background: var(--white); border: 1px solid var(--line); border-radius: 1rem; padding: 1.75rem; display: grid; gap: 0.6rem; justify-items: start; }
+  .page__card h2 { font-size: var(--step-0); font-weight: 650; }
+  .page__card h2:not(:first-child) { margin-top: 1rem; }
+  .page__card address { font-style: normal; }
+  .page__card .button { margin-top: 1.25rem; }
+  .page__photo { margin-top: 3.5rem; width: 100%; height: auto; aspect-ratio: 21 / 9; object-fit: cover; }
+  @media (max-width: 52rem) { .page__grid { grid-template-columns: 1fr; } }
+</style>

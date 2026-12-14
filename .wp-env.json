@@ -1,0 +1,15 @@
+{
+  "core": null,
+  "phpVersion": "8.3",
+  "plugins": ["./wordpress/plugins/centers-content"],
+  "themes": ["./wordpress/themes/centers-headless"],
+  "mappings": {
+    "wp-content/centers-seed": "./wordpress/seed"
+  },
+  "config": {
+    "WP_DEBUG": true
+  },
+  "lifecycleScripts": {
+    "afterStart": "npx wp-env run cli wp theme activate centers-headless && npx wp-env run cli wp rewrite structure '/%postname%/' && npx wp-env run cli wp eval-file wp-content/centers-seed/seed.php"
+  }
+}

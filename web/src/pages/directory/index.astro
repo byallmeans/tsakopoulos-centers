@@ -1,0 +1,115 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import TenantList from '../../components/TenantList.astro';
+import MapSlot from '../../components/MapSlot.astro';
+import { getSite } from '../../lib/site';
+import { centerAsset } from '../../lib/assets';
+import { breadcrumbs, graph, itemList } from '../../lib/schema';
+
+const site = await getSite();
+const c = site.center;
+const hero = centerAsset('hero-directory') ?? centerAsset('hero');
+const title = `Stores & Restaurants at ${c.name} | Directory`;
+const description = `All ${site.tenants.length} stores, restaurants and services at ${c.name}, ${c.address.street} in ${c.address.city}: ${site.tenants.slice(0, 5).map((t) => t.name).join(', ')} and more.`;
+const schema = graph(
+  breadcrumbs(Astro.site!, [{ name: 'Home', path: '/' }, { name: 'Directory', path: '/directory/' }]),
+  itemList(Astro.site!, site.tenants),
+);
+---
+<Base site={site} title={title} description={description} schema={schema}>
+  <section class="banner">
+    {hero && <Image class="banner__img" src={hero} alt="" widths={[720, 1440, 2160]} sizes="100vw" loading="eager" fetchpriority="high" />}
+    <div class="wrap"><h1>Directory <span class="visually-hidden">of stores and restaurants at {c.name}</span></h1></div>
+  </section>
+
+  <section class="finder wrap" aria-labelledby="find-title">
+    <div class="finder__bar">
+      <h2 id="find-title">Find a store</h2>
+      <label class="visually-hidden" for="search">Search stores</label>
+      <input id="search" type="search" placeholder="Search stores…" autocomplete="off" data-search />
+    </div>
+    <div class="finder__filters" role="group" aria-label="Filter by category">
+      <button type="button" aria-pressed="true" data-filter="">All</button>
+      {site.categories.map((cat) => <button type="button" aria-pressed="false" data-filter={cat.slug}>{cat.name}</button>)}
+    </div>
+
+    <div class="finder__grid">
+      <div>
+        <TenantList tenants={site.tenants} filterable />
+        <p class="finder__empty" data-empty hidden>No stores match. Try another name or category.</p>
+        <p class="finder__count visually-hidden" aria-live="polite" data-count></p>
+      </div>
+      <MapSlot />
+    </div>
+  </section>
+
+  <nav class="wrap categories" aria-label="Browse by category">
+    <h2>Browse by category</h2>
+    <ul>{site.categories.map((cat) => <li><a href={cat.path}>{cat.name}</a></li>)}</ul>
+  </nav>
+</Base>
+
+<script>
+  const list = document.querySelector('[data-tenant-list]')!;
+  const items = [...list.querySelectorAll<HTMLLIElement>('li')];
+  const search = document.querySelector<HTMLInputElement>('[data-search]')!;
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+  const empty = document.querySelector<HTMLElement>('[data-empty]')!;
+  const count = document.querySelector<HTMLElement>('[data-count]')!;
+  let category = '';
+
+  function apply() {
+    const q = search.value.trim().toLowerCase();
+    let shown = 0;
+    for (const li of items) {
+      const match = (!category || li.dataset.category === category) && (!q || li.dataset.name!.includes(q));
+      li.hidden = !match;
+      if (match) shown++;
+    }
+    empty.hidden = shown > 0;
+    count.textContent = `${shown} ${shown === 1 ? 'store' : 'stores'} shown`;
+  }
+
+  for (const b of buttons) {
+    b.addEventListener('click', () => {
+      category = b.dataset.filter!;
+      buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      apply();
+    });
+  }
+  search.addEventListener('input', apply);
+</script>
+
+<style>
+  .banner { position: relative; display: grid; align-items: end; min-height: clamp(14rem, 25vw, 22.5rem); color: var(--white); background: var(--brand); overflow: hidden; isolation: isolate; }
+  .banner__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+  .banner::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgb(16 34 26 / 0.6), rgb(16 34 26 / 0.05) 70%); }
+  .banner h1 { font-size: var(--step-4); padding-block: 3.5rem; }
+
+  .finder { padding-block: 2.25rem 4rem; }
+  .finder__bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; }
+  .finder h2 { font-size: var(--step-2); }
+  .finder input {
+    width: min(100%, 19rem); font: inherit; font-size: 1.05rem; color: var(--ink);
+    padding: 0.6rem 1.1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--white);
+  }
+  .finder input:focus-visible { outline: 3px solid var(--action); outline-offset: 1px; }
+  .finder__filters { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1rem; }
+  .finder__filters button {
+    font: inherit; font-size: 1rem; font-weight: 550; color: var(--brand);
+    padding: 0.35rem 1rem; border: 1.5px solid var(--brand); border-radius: var(--radius); background: transparent; cursor: pointer;
+  }
+  .finder__filters button:hover { background: var(--white); }
+  .finder__filters button[aria-pressed='true'] { background: var(--brand); color: var(--white); }
+  .finder__grid { display: grid; grid-template-columns: minmax(15rem, 0.32fr) 1fr; gap: 2rem; align-items: start; margin-top: 2rem; }
+  .finder__empty { padding: 1rem; }
+
+  .categories { padding-bottom: 5rem; }
+  .categories h2 { font-size: var(--step-1); margin-bottom: 0.75rem; }
+  .categories ul { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; list-style: none; margin: 0; padding: 0; }
+
+  @media (max-width: 48rem) {
+    .finder__grid { grid-template-columns: 1fr; }
+  }
+</style>

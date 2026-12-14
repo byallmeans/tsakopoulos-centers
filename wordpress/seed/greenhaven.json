@@ -1,0 +1,211 @@
+{
+  "center": {
+    "slug": "greenhaven",
+    "name": "Greenhaven Plaza",
+    "headline": "Greenhaven Plaza, your neighborhood shopping center",
+    "intro": "Everyday essentials, local services and familiar favorites in Sacramento's Pocket–Greenhaven neighborhood.",
+    "address": {
+      "street": "360 Florin Road",
+      "city": "Sacramento",
+      "region": "CA",
+      "postal": "95831"
+    },
+    "neighborhood": "Pocket–Greenhaven",
+    "phone": null,
+    "geo": null,
+    "hours": {
+      "mon": "09:00-20:00",
+      "tue": "09:00-20:00",
+      "wed": "09:00-20:00",
+      "thu": "09:00-20:00",
+      "fri": "09:00-20:00",
+      "sat": "09:00-20:00",
+      "sun": "09:00-20:00"
+    },
+    "hoursNote": "Individual store hours vary",
+    "leasingUrl": null,
+    "siteUrl": "https://greenhavenplaza.com",
+    "heroVideoUrl": null,
+    "heroImage": null
+  },
+  "categories": [
+    {
+      "slug": "dining",
+      "name": "Dining"
+    },
+    {
+      "slug": "grocery-essentials",
+      "name": "Grocery & Essentials"
+    },
+    {
+      "slug": "health-personal-care",
+      "name": "Health & Personal Care"
+    },
+    {
+      "slug": "services",
+      "name": "Services"
+    },
+    {
+      "slug": "shops",
+      "name": "Shops"
+    }
+  ],
+  "tenants": [
+    {
+      "slug": "ace-hardware",
+      "name": "Greenhaven Ace Hardware",
+      "number": 1,
+      "category": "grocery-essentials",
+      "suite": "388",
+      "street": "388 Florin Road",
+      "phone": "(916) 391-3038",
+      "website": null,
+      "logoUrl": null,
+      "locationNote": "On the north side of the plaza, at the west end of the main building, with parking right outside the entrance.",
+      "schemaType": "HardwareStore",
+      "featured": true,
+      "description": "<p>A locally owned Ace Hardware store serving the Pocket and Greenhaven neighborhoods since 1975.</p>",
+      "hours": {
+        "mon": "08:00-19:00",
+        "tue": "08:00-19:00",
+        "wed": "08:00-19:00",
+        "thu": "08:00-19:00",
+        "fri": "08:00-19:00",
+        "sat": "08:00-18:00",
+        "sun": "09:00-17:00"
+      },
+      "photo": {
+        "url": "/images/greenhaven/ace-storefront.jpg",
+        "width": 628,
+        "height": 413,
+        "alt": "Greenhaven Ace Hardware storefront"
+      }
+    },
+    {
+      "slug": "chiropractic",
+      "name": "Chiropractic",
+      "number": 2,
+      "category": "health-personal-care",
+      "schemaType": "MedicalBusiness"
+    },
+    {
+      "slug": "dollar-tree",
+      "name": "Dollar Tree",
+      "number": 3,
+      "category": "grocery-essentials",
+      "schemaType": "Store",
+      "featured": true
+    },
+    {
+      "slug": "edokko-restaurant",
+      "name": "Edokko Restaurant",
+      "number": 4,
+      "category": "dining",
+      "schemaType": "Restaurant"
+    },
+    {
+      "slug": "greenhaven-bikes",
+      "name": "Greenhaven Bikes",
+      "number": 5,
+      "category": "shops",
+      "schemaType": "BikeStore"
+    },
+    {
+      "slug": "hair-and-nail",
+      "name": "Hair and Nail",
+      "number": 6,
+      "category": "health-personal-care",
+      "schemaType": "BeautySalon"
+    },
+    {
+      "slug": "incredible-pets",
+      "name": "Incredible Pets",
+      "number": 7,
+      "category": "shops",
+      "schemaType": "PetStore",
+      "featured": true
+    },
+    {
+      "slug": "jaquelyns-hair",
+      "name": "Jaquelyn's Hair",
+      "number": 8,
+      "category": "health-personal-care",
+      "schemaType": "HairSalon"
+    },
+    {
+      "slug": "jla-comics",
+      "name": "JLA Comics",
+      "number": 9,
+      "category": "shops",
+      "schemaType": "Store"
+    },
+    {
+      "slug": "manleys-donuts",
+      "name": "Manley's Donuts",
+      "number": 10,
+      "category": "dining",
+      "schemaType": "Bakery"
+    },
+    {
+      "slug": "round-table-pizza",
+      "name": "Round Table Pizza",
+      "number": 11,
+      "category": "dining",
+      "schemaType": "Restaurant",
+      "featured": true
+    },
+    {
+      "slug": "state-farm",
+      "name": "State Farm",
+      "number": 12,
+      "category": "services",
+      "schemaType": "InsuranceAgency"
+    },
+    {
+      "slug": "taco-bell",
+      "name": "Taco Bell",
+      "number": 13,
+      "category": "dining",
+      "schemaType": "FastFoodRestaurant",
+      "featured": true
+    },
+    {
+      "slug": "through-the-looking-glass",
+      "name": "Through the Looking Glass",
+      "number": 14,
+      "category": "shops",
+      "schemaType": "Store"
+    },
+    {
+      "slug": "walgreens",
+      "name": "Walgreens",
+      "number": 15,
+      "category": "health-personal-care",
+      "schemaType": "Pharmacy",
+      "featured": true
+    }
+  ],
+  "pages": [
+    {
+      "slug": "visit",
+      "title": "Visit Greenhaven Plaza",
+      "seoTitle": "Visit Greenhaven Plaza | Hours, Parking & Directions",
+      "seoDescription": "Greenhaven Plaza is at 360 Florin Road in Sacramento, at Florin Road and Riverside Boulevard. Free parking, open daily.",
+      "html": "<p>Greenhaven Plaza sits at the corner of Florin Road and Riverside Boulevard in Sacramento's Pocket–Greenhaven neighborhood. Enter from either street.</p><h2>Parking</h2><p>Free surface parking fills the center of the plaza, a short walk from every storefront.</p>"
+    },
+    {
+      "slug": "about",
+      "title": "About Greenhaven Plaza",
+      "seoTitle": "About Greenhaven Plaza | Sacramento Neighborhood Shopping Center",
+      "seoDescription": "Greenhaven Plaza is a neighborhood shopping center on Florin Road in Sacramento, managed by Tsakopoulos Management Company.",
+      "html": "<p>Greenhaven Plaza is a neighborhood shopping center on Florin Road, home to hardware, dining, pharmacy, pet supplies and local services.</p><p>The center is managed by Tsakopoulos Management Company.</p>"
+    },
+    {
+      "slug": "leasing",
+      "title": "Leasing at Greenhaven Plaza",
+      "seoTitle": "Retail Space for Lease | Greenhaven Plaza, Sacramento",
+      "seoDescription": "Retail space at Greenhaven Plaza, a neighborhood shopping center at Florin Road and Riverside Boulevard in Sacramento.",
+      "html": "<p>Greenhaven Plaza is a neighborhood shopping center at Florin Road and Riverside Boulevard, anchored by Ace Hardware, Walgreens and Dollar Tree.</p><p>For current availability, contact the leasing team.</p>"
+    }
+  ]
+}

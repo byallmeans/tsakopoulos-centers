@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import { getSite } from '../lib/site';
+const site = await getSite();
+---
+<Base site={site} title={`Page not found | ${site.center.name}`} description="This page doesn't exist." noindex>
+  <div class="wrap nf">
+    <h1>This page doesn't exist</h1>
+    <p>The store may have moved or the link may be out of date. Search the directory to find what you're looking for.</p>
+    <a class="button button--primary" href="/directory/">Go to the directory</a>
+  </div>
+</Base>
+
+<style>
+  .nf { padding-block: 6rem; display: grid; gap: 1.5rem; justify-items: start; }
+  .nf h1 { font-size: var(--step-3); }
+  .nf p { max-width: 32em; font-size: var(--step-1); }
+</style>

@@ -1,0 +1,41 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import TenantList from '../../../components/TenantList.astro';
+import { getSite, type Category } from '../../../lib/site';
+import { breadcrumbs, graph, itemList } from '../../../lib/schema';
+
+export async function getStaticPaths() {
+  const site = await getSite();
+  return site.categories.map((category) => ({ params: { category: category.slug }, props: { category } }));
+}
+
+const { category } = Astro.props as { category: Category };
+const site = await getSite();
+const c = site.center;
+const tenants = site.tenants.filter((t) => t.category === category.slug);
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Directory', path: '/directory/' },
+  { name: category.name, path: category.path },
+];
+const title = `${category.name} at ${c.name} | ${c.address.city}`;
+const description = `${category.name} at ${c.name} on ${c.address.street}, ${c.address.city}: ${tenants.map((t) => t.name).join(', ')}.`;
+---
+<Base site={site} title={title} description={description} schema={graph(breadcrumbs(Astro.site!, crumbs), itemList(Astro.site!, tenants))}>
+  <div class="wrap page">
+    <Breadcrumbs items={crumbs} />
+    <h1>{category.name} at {c.name}</h1>
+    <TenantList tenants={tenants} />
+    <p class="others">
+      Also at {c.name}:
+      {site.categories.filter((x) => x.slug !== category.slug).map((x, i, all) => <><a href={x.path}>{x.name}</a>{i < all.length - 1 ? ', ' : '.'}</>)}
+    </p>
+  </div>
+</Base>
+
+<style>
+  .page { padding-block: 2.5rem 5rem; max-width: 48rem; margin-inline: max(var(--gutter), calc((100% - var(--wrap)) / 2)); }
+  h1 { font-size: var(--step-3); margin: 2rem 0 2rem; }
+  .others { margin-top: 2.5rem; }
+</style>

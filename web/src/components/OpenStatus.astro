@@ -1,0 +1,59 @@
+---
+/**
+ * Shows "Open • Closes 7pm" based on the visitor's current time in Sacramento.
+ * The full weekly hours are always on the page as text; this line is added by script.
+ */
+import type { Hours } from '../lib/site';
+interface Props { hours: Hours }
+const { hours } = Astro.props;
+---
+<span class="open-status" data-hours={JSON.stringify(hours)} hidden></span>
+
+<script>
+  const DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+  const fmt = (t: string) => {
+    const [h, m] = t.split(':').map(Number);
+    const hour = h % 12 === 0 ? 12 : h % 12;
+    return `${hour}${m ? ':' + String(m).padStart(2, '0') : ''}${h < 12 || h === 24 ? 'am' : 'pm'}`;
+  };
+  const toMin = (t: string) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+
+  function update(el: HTMLElement) {
+    const hours: Record<string, string> = JSON.parse(el.dataset.hours ?? '{}');
+    const parts = Object.fromEntries(
+      new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+        .formatToParts(new Date()).map((p) => [p.type, p.value]),
+    );
+    const today = DAYS.indexOf(parts.weekday.toLowerCase().slice(0, 3));
+    const now = Number(parts.hour) * 60 + Number(parts.minute);
+    const span = (d: number) => {
+      const v = hours[DAYS[d % 7]];
+      if (!v || v === 'closed') return null;
+      const [o, c] = v.split('-');
+      let close = toMin(c);
+      if (close <= toMin(o)) close += 24 * 60; // past midnight
+      return { o, c, open: toMin(o), close };
+    };
+
+    const t = span(today);
+    const y = span(today + 6);
+    let open = false, text = '';
+    if (t && now >= t.open && now < t.close) { open = true; text = `Closes ${fmt(t.c)}`; }
+    else if (y && y.close > 24 * 60 && now < y.close - 24 * 60) { open = true; text = `Closes ${fmt(y.c)}`; }
+    else if (t && now < t.open) text = `Opens ${fmt(t.o)}`;
+    else {
+      for (let i = 1; i <= 7; i++) {
+        const n = span(today + i);
+        if (n) { text = `Opens ${fmt(n.o)} ${i === 1 ? 'tomorrow' : DAYS[(today + i) % 7].replace(/^./, (s) => s.toUpperCase())}`; break; }
+      }
+    }
+    el.innerHTML = `<strong class="${open ? 'is-open' : 'is-closed'}">${open ? 'Open' : 'Closed'}</strong>${text ? ' • ' + text : ''}`;
+    el.hidden = false;
+  }
+  document.querySelectorAll<HTMLElement>('.open-status').forEach(update);
+</script>
+
+<style>
+  .open-status :global(.is-open) { color: var(--action); font-weight: 600; }
+  .open-status :global(.is-closed) { color: #9a3b26; font-weight: 600; }
+</style>

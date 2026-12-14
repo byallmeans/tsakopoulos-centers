@@ -1,0 +1,55 @@
+---
+import Logo from './Logo.astro';
+import { leasingHref, type Site } from '../lib/site';
+interface Props { site: Site }
+const { site } = Astro.props;
+const here = Astro.url.pathname;
+const links = [
+  { href: '/directory/', label: 'Directory' },
+  { href: '/visit/', label: 'Visit' },
+  { href: '/about/', label: 'About' },
+];
+const leasing = leasingHref(site);
+const external = leasing.startsWith('http');
+---
+<header class="header">
+  <div class="header__inner wrap">
+    <a class="header__home" href="/" aria-label={`${site.center.name} home`}><Logo name={site.center.name} /></a>
+    <nav class="header__nav" aria-label="Main">
+      <ul>
+        {links.map((l) => (
+          <li><a href={l.href} aria-current={here.startsWith(l.href) ? 'page' : undefined}>{l.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <a class="header__leasing" href={leasing} {...(external ? { rel: 'noopener' } : {})} aria-current={here.startsWith('/leasing/') ? 'page' : undefined}>Leasing</a>
+  </div>
+</header>
+
+<style>
+  .header { background: var(--brand); color: var(--white); }
+  .header__inner {
+    display: grid; grid-template-columns: auto 1fr auto; align-items: center;
+    gap: 1rem 2rem; min-height: 5rem; padding-block: 0.75rem;
+  }
+  .header__home { text-decoration: none; }
+  .header__nav ul { display: flex; justify-content: center; gap: 2.4rem; list-style: none; margin: 0; padding: 0; }
+  .header__nav a { text-decoration: none; font-weight: 550; font-size: 1.125rem; }
+  .header__nav a:hover { text-decoration: underline; }
+  .header__nav a[aria-current='page'] { color: var(--accent); }
+  .header__leasing {
+    justify-self: end; text-decoration: none; font-weight: 550; font-size: 1.125rem;
+    padding: 0.55rem 2.4rem; border: 2px solid var(--action); border-radius: var(--radius);
+  }
+  .header__leasing:hover, .header__leasing[aria-current='page'] { background: var(--action); }
+
+  @media (max-width: 52rem) {
+    .header__inner { grid-template-columns: 1fr auto; }
+    .header__nav { grid-column: 1 / -1; grid-row: 2; }
+    .header__nav ul { justify-content: flex-start; gap: 1.75rem; }
+    .header__leasing { padding-inline: 1.25rem; }
+  }
+  @media (max-width: 26rem) {
+    .header :global(.logo__text) { font-size: 1.25rem; }
+  }
+</style>

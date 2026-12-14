@@ -1,0 +1,42 @@
+---
+/**
+ * Slow, looping strip of featured tenants. Uses the tenant logo when one is set in
+ * WordPress, otherwise the tenant name. Pauses on hover and stays still for reduced motion.
+ */
+import type { Tenant } from '../lib/site';
+interface Props { tenants: Tenant[] }
+const { tenants } = Astro.props;
+---
+<section class="strip" aria-labelledby="strip-title">
+  <h2 id="strip-title" class="visually-hidden">Featured stores</h2>
+  <div class="strip__track">
+    {[0, 1].map((copy) => (
+      <ul class="strip__list" aria-hidden={copy === 1 ? 'true' : undefined}>
+        {tenants.map((t) => (
+          <li>
+            <a href={t.path} tabindex={copy === 1 ? -1 : undefined}>
+              {t.logoUrl ? <img src={t.logoUrl} alt={t.name} height="80" loading="lazy" /> : <span>{t.name}</span>}
+            </a>
+          </li>
+        ))}
+      </ul>
+    ))}
+  </div>
+</section>
+
+<style>
+  .strip { overflow: hidden; padding-block: clamp(2.5rem, 6vw, 4.5rem); background: var(--paper); }
+  .strip__track { display: flex; width: max-content; animation: strip 60s linear infinite; }
+  .strip:hover .strip__track, .strip:focus-within .strip__track { animation-play-state: paused; }
+  .strip__list { display: flex; align-items: center; gap: clamp(3rem, 6vw, 5.5rem); padding: 0 clamp(1.5rem, 3vw, 2.75rem); margin: 0; list-style: none; }
+  .strip a { display: block; text-decoration: none; }
+  .strip img { height: clamp(3.5rem, 6vw, 5.5rem); width: auto; }
+  .strip span { font-size: var(--step-2); font-weight: 650; letter-spacing: -0.02em; white-space: nowrap; }
+  .strip a:hover span { color: var(--action); }
+  @keyframes strip { to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) {
+    .strip__track { animation: none; width: auto; }
+    .strip__list[aria-hidden] { display: none; }
+    .strip__list { flex-wrap: wrap; justify-content: center; row-gap: 1.5rem; }
+  }
+</style>

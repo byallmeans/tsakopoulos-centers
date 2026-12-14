@@ -1,0 +1,15 @@
+{
+  "name": "tsakopoulos-centers",
+  "private": true,
+  "scripts": {
+    "wp:start": "wp-env start",
+    "wp:stop": "wp-env stop",
+    "wp:seed": "wp-env run cli wp eval-file wp-content/centers-seed/seed.php",
+    "wp:reset": "wp-env clean all && wp-env start",
+    "web:dev": "npm --prefix web run dev",
+    "web:build": "npm --prefix web run build"
+  },
+  "devDependencies": {
+    "@wordpress/env": "^12.3.0"
+  }
+}

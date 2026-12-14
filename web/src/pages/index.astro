@@ -1,0 +1,100 @@
+---
+import { Image, getImage } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import LogoStrip from '../components/LogoStrip.astro';
+import { getSite, cityLine, directionsUrl } from '../lib/site';
+import { groupHours, formatRange } from '../lib/hours';
+import { centerAsset } from '../lib/assets';
+import { centerSchema, graph } from '../lib/schema';
+
+const site = await getSite();
+const c = site.center;
+const hero = centerAsset('hero');
+const visit = centerAsset('visit');
+const featured = site.tenants.filter((t) => t.featured);
+const og = hero ? await getImage({ src: hero, width: 1200, format: 'jpeg' }) : undefined;
+const title = `${c.name} | Shopping Center on Florin Road in ${c.address.city}`;
+const description = c.intro ?? `${c.name} at ${c.address.street}, ${cityLine(site)}.`;
+---
+<Base site={site} title={title} description={description} image={og?.src} schema={graph(centerSchema(site, Astro.site!))}>
+  <section class="hero">
+    {hero && (
+      <Image class="hero__media" src={hero} alt="" widths={[720, 1080, 1440, 2160]} sizes="100vw" loading="eager" fetchpriority="high" />
+    )}
+    {c.heroVideoUrl && <video class="hero__media hero__video" data-src={c.heroVideoUrl} muted loop playsinline preload="none" aria-hidden="true"></video>}
+    <div class="hero__content wrap">
+      <h1>{c.headline ?? c.name}</h1>
+      {c.intro && <p>{c.intro}</p>}
+      <a class="button button--accent" href="/directory/">View directory</a>
+    </div>
+  </section>
+
+  {featured.length > 0 && <LogoStrip tenants={featured} />}
+
+  <section class="visit section" aria-labelledby="visit-title">
+    <div class="wrap visit__grid">
+      <div class="visit__text">
+        <h2 id="visit-title">Plan your visit</h2>
+        <address>{c.address.street}<br />{cityLine(site)}</address>
+        <p>
+          {c.hours && groupHours(c.hours).map((h) => <>Open {h.days.toLowerCase()} · {formatRange(h.value, true)}<br /></>)}
+          {c.hoursNote}
+        </p>
+        <a class="button button--primary" href={directionsUrl(site)}>Get directions <Icon name="arrow" /></a>
+      </div>
+      {visit && <Image class="visit__photo" src={visit} alt={`${c.name} storefronts and parking`} widths={[480, 800, 1200]} sizes="(min-width: 60rem) 55vw, 100vw" />}
+    </div>
+  </section>
+
+  <section class="browse section" aria-labelledby="browse-title">
+    <div class="wrap">
+      <h2 id="browse-title">What's here</h2>
+      <ul>
+        {site.categories.map((cat) => (
+          <li><a href={cat.path}>{cat.name} <span>{cat.count} {cat.count === 1 ? 'place' : 'places'}</span></a></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<script>
+  // Play the hero video only where it won't cost the visitor: wide screens, motion allowed, no data saver.
+  const video = document.querySelector<HTMLVideoElement>('.hero__video');
+  const conn = (navigator as any).connection;
+  if (video && matchMedia('(min-width: 45rem) and (prefers-reduced-motion: no-preference)').matches && !conn?.saveData) {
+    video.src = video.dataset.src!;
+    video.addEventListener('playing', () => video.classList.add('is-playing'), { once: true });
+    video.play().catch(() => {});
+  }
+</script>
+
+<style>
+  .hero { position: relative; display: grid; align-items: center; min-height: min(42.5rem, 88svh); color: var(--white); background: var(--brand); overflow: hidden; isolation: isolate; }
+  .hero__media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+  .hero__video { opacity: 0; transition: opacity 0.6s; }
+  .hero__video.is-playing { opacity: 1; }
+  .hero::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgb(16 34 26 / 0.72) 0%, rgb(16 34 26 / 0.35) 55%, rgb(16 34 26 / 0.1) 100%); }
+  .hero__content { padding-block: 5rem; }
+  .hero h1 { font-size: var(--step-4); max-width: 11em; font-weight: 650; }
+  .hero p { font-size: var(--step-1); max-width: 26em; margin-top: 1.25rem; }
+  .hero .button { margin-top: 2.25rem; }
+
+  .visit__grid { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: clamp(2rem, 6vw, 5rem); align-items: center; }
+  .visit h2 { font-size: var(--step-3); }
+  .visit address { font-style: normal; font-size: var(--step-1); margin-top: 1.75rem; }
+  .visit p { font-size: var(--step-1); margin-top: 1.25rem; }
+  .visit .button { margin-top: 2rem; }
+  .visit__photo { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+
+  .browse { background: color-mix(in srgb, var(--paperAlt) 60%, var(--paper)); }
+  .browse h2 { font-size: var(--step-3); }
+  .browse ul { list-style: none; padding: 0; margin: 2rem 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); column-gap: 3rem; border-top: 1px solid var(--line); }
+  .browse li { border-bottom: 1px solid var(--line); }
+  .browse a { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 1.1rem 1.5rem 1.1rem 0; text-decoration: none; font-size: var(--step-1); font-weight: 600; }
+  .browse a span { font-size: var(--step--1); font-weight: 450; }
+  .browse a:hover { text-decoration: underline; }
+
+  @media (max-width: 60rem) { .visit__grid { grid-template-columns: 1fr; } }
+</style>

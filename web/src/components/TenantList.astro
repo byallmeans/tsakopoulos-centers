@@ -1,0 +1,35 @@
+---
+import type { Tenant } from '../lib/site';
+interface Props { tenants: Tenant[]; filterable?: boolean }
+const { tenants, filterable = false } = Astro.props;
+---
+<ol class="tenants" data-tenant-list={filterable ? '' : undefined}>
+  {tenants.map((t) => (
+    <li data-category={t.category} data-name={t.name.toLowerCase()}>
+      <a href={t.path}>
+        <span class="tenants__num" aria-hidden="true">{t.number ?? '·'}</span>
+        <span class="tenants__name">{t.name}</span>
+        {t.categoryName && <span class="visually-hidden">, {t.categoryName}</span>}
+      </a>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .tenants { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--line); }
+  .tenants li { border-bottom: 1px solid var(--line); }
+  .tenants li[hidden] { display: none; }
+  .tenants a {
+    display: flex; align-items: center; gap: 0.9rem; padding: 0.7rem 1rem;
+    text-decoration: none; font-size: 1.15rem; font-weight: 500; line-height: 1.25;
+    border-left: 3px solid transparent; margin-left: -2px;
+  }
+  .tenants a:hover, .tenants a:focus-visible { background: color-mix(in srgb, var(--accent) 22%, var(--paper)); border-left-color: var(--action); }
+  .tenants__num {
+    display: inline-grid; place-items: center; flex: none;
+    width: 1.75rem; height: 1.75rem; border-radius: 50%;
+    background: color-mix(in srgb, var(--brand) 10%, var(--paper));
+    font-size: 0.8rem; font-weight: 650; font-variant-numeric: tabular-nums;
+  }
+  .tenants a:hover .tenants__num { background: var(--accent); }
+</style>

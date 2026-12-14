@@ -1,0 +1,20 @@
+---
+import { groupHours, formatRange } from '../lib/hours';
+import type { Hours } from '../lib/site';
+interface Props { hours: Hours | null; fallback?: string }
+const { hours, fallback = 'Call ahead for current hours.' } = Astro.props;
+---
+{hours ? (
+  <dl class="hours">
+    {groupHours(hours).map((g) => (
+      <div><dt>{g.days}:</dt><dd>{formatRange(g.value)}</dd></div>
+    ))}
+  </dl>
+) : <p>{fallback}</p>}
+
+<style>
+  .hours { margin: 0; display: grid; gap: 0.2rem; }
+  .hours div { display: flex; flex-wrap: wrap; gap: 0 0.4rem; }
+  .hours dt { font-weight: 650; }
+  .hours dd { margin: 0; }
+</style>

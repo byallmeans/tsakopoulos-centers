@@ -1,0 +1,28 @@
+---
+/**
+ * Placeholder for the interactive site plan. Swap this component's markup for the
+ * map embed when the maps are integrated. `tenant` is the tenant slug to highlight, if any.
+ */
+interface Props { tenant?: string; label?: string; compact?: boolean }
+const { tenant, label = 'Interactive site plan', compact = false } = Astro.props;
+---
+<div class:list={['map-slot', { 'map-slot--compact': compact }]} data-map-slot data-tenant={tenant}>
+  <svg viewBox="0 0 200 120" aria-hidden="true" focusable="false">
+    <path d="M30 18h120l-6 22H24Zm128 12h26l10 44h-26ZM12 50h22l-8 56H4Z" fill="currentColor" opacity=".18" />
+    <path d="M40 54h108l26 52H26Z" fill="none" stroke="currentColor" stroke-dasharray="3 4" opacity=".35" />
+  </svg>
+  <p>{label} coming soon</p>
+</div>
+
+<style>
+  .map-slot {
+    display: grid; place-items: center; align-content: center; gap: 1rem;
+    aspect-ratio: 4 / 3; width: 100%;
+    border: 2px dashed var(--line); border-radius: 1rem;
+    color: var(--ink-soft); background: color-mix(in srgb, var(--white) 45%, transparent);
+    text-align: center; padding: 2rem;
+  }
+  .map-slot svg { width: min(16rem, 70%); color: var(--brand); }
+  .map-slot p { font-size: var(--step--1); }
+  .map-slot--compact { aspect-ratio: 16 / 10; }
+</style>

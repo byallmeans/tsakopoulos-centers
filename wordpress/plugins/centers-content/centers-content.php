@@ -1,0 +1,518 @@
+<?php
+/**
+ * Plugin Name: Centers Content
+ * Description: Content model, site API and build trigger for the Tsakopoulos shopping center sites. WordPress is the editor only; the public sites are static.
+ * Version: 0.1.0
+ * Author: By All Means
+ * Requires PHP: 8.1
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+const CENTERS_DAYS = array(
+	'mon' => 'Monday',
+	'tue' => 'Tuesday',
+	'wed' => 'Wednesday',
+	'thu' => 'Thursday',
+	'fri' => 'Friday',
+	'sat' => 'Saturday',
+	'sun' => 'Sunday',
+);
+
+/**
+ * Field definitions per post type. Each field is stored as post meta and shown in a meta box.
+ * type: text | url | textarea | number | center | hours
+ */
+function centers_fields() {
+	$hours = array( 'hours' => array( 'label' => 'Hours', 'type' => 'hours' ) );
+	return array(
+		'center'      => array_merge(
+			array(
+				'headline'       => array( 'label' => 'Home page headline (H1)', 'type' => 'text', 'help' => 'Include the center name. Example: Greenhaven Plaza, your neighborhood shopping center' ),
+				'intro'          => array( 'label' => 'Short description', 'type' => 'textarea', 'help' => 'One or two sentences. Used under the headline, in the footer and as the home page meta description.' ),
+				'street'         => array( 'label' => 'Street address', 'type' => 'text' ),
+				'city'           => array( 'label' => 'City', 'type' => 'text' ),
+				'region'         => array( 'label' => 'State', 'type' => 'text' ),
+				'postal'         => array( 'label' => 'ZIP', 'type' => 'text' ),
+				'neighborhood'   => array( 'label' => 'Neighborhood', 'type' => 'text', 'help' => 'How locals name the area, e.g. Pocket–Greenhaven' ),
+				'phone'          => array( 'label' => 'Phone', 'type' => 'text' ),
+				'latitude'       => array( 'label' => 'Latitude', 'type' => 'text' ),
+				'longitude'      => array( 'label' => 'Longitude', 'type' => 'text' ),
+				'hours_note'     => array( 'label' => 'Hours note', 'type' => 'text', 'help' => 'e.g. Individual store hours vary' ),
+				'leasing_url'    => array( 'label' => 'Leasing link (broker page)', 'type' => 'url' ),
+				'site_url'       => array( 'label' => 'Public site address', 'type' => 'url', 'help' => 'e.g. https://greenhavenplaza.com' ),
+				'hero_video_url' => array( 'label' => 'Hero video (MP4 URL)', 'type' => 'url' ),
+			),
+			$hours
+		),
+		'tenant'      => array_merge(
+			array(
+				'center'        => array( 'label' => 'Center', 'type' => 'center' ),
+				'number'        => array( 'label' => 'Directory number', 'type' => 'number', 'help' => 'The number shown on the site plan' ),
+				'map_id'        => array( 'label' => 'Map shape ID', 'type' => 'text', 'help' => 'ID of this tenant’s shape in the interactive map' ),
+				'suite'         => array( 'label' => 'Suite', 'type' => 'text' ),
+				'street'        => array( 'label' => 'Street address', 'type' => 'text', 'help' => 'Leave empty to use the center’s address' ),
+				'phone'         => array( 'label' => 'Phone', 'type' => 'text' ),
+				'website'       => array( 'label' => 'Website', 'type' => 'url' ),
+				'logo_url'      => array( 'label' => 'Logo (media library URL, SVG or PNG)', 'type' => 'url' ),
+				'location_note' => array( 'label' => 'Where to find it', 'type' => 'textarea', 'help' => 'e.g. North side of the plaza, next to Dollar Tree' ),
+				'schema_type'   => array( 'label' => 'Business type (schema.org)', 'type' => 'text', 'help' => 'e.g. HardwareStore, Restaurant, Pharmacy. Leave empty for Store.' ),
+				'featured'      => array( 'label' => 'Show in home page logo strip (1 = yes)', 'type' => 'number' ),
+			),
+			$hours
+		),
+		'center_page' => array(
+			'center'          => array( 'label' => 'Center', 'type' => 'center' ),
+			'seo_title'       => array( 'label' => 'SEO title', 'type' => 'text' ),
+			'seo_description' => array( 'label' => 'SEO description', 'type' => 'textarea' ),
+		),
+	);
+}
+
+/* ---------------------------------------------------------------------------
+ * Content types
+ * ------------------------------------------------------------------------- */
+
+add_action( 'init', 'centers_register_types' );
+function centers_register_types() {
+	register_post_type(
+		'center',
+		array(
+			'label'        => 'Centers',
+			'labels'       => array( 'singular_name' => 'Center', 'add_new_item' => 'Add center' ),
+			'public'       => false,
+			'show_ui'      => true,
+			'show_in_rest' => true,
+			'menu_icon'    => 'dashicons-store',
+			'supports'     => array( 'title', 'thumbnail', 'revisions' ),
+		)
+	);
+	register_post_type(
+		'tenant',
+		array(
+			'label'        => 'Tenants',
+			'labels'       => array( 'singular_name' => 'Tenant', 'add_new_item' => 'Add tenant' ),
+			'public'       => false,
+			'show_ui'      => true,
+			'show_in_rest' => true,
+			'menu_icon'    => 'dashicons-cart',
+			'supports'     => array( 'title', 'editor', 'thumbnail', 'revisions' ),
+		)
+	);
+	register_post_type(
+		'center_page',
+		array(
+			'label'        => 'Center pages',
+			'labels'       => array( 'singular_name' => 'Center page', 'add_new_item' => 'Add page' ),
+			'public'       => false,
+			'show_ui'      => true,
+			'show_in_rest' => true,
+			'menu_icon'    => 'dashicons-media-document',
+			'supports'     => array( 'title', 'editor', 'page-attributes', 'revisions' ),
+		)
+	);
+	register_taxonomy(
+		'tenant_category',
+		'tenant',
+		array(
+			'label'             => 'Categories',
+			'public'            => false,
+			'show_ui'           => true,
+			'show_in_rest'      => true,
+			'show_admin_column' => true,
+			'hierarchical'      => true,
+		)
+	);
+
+	foreach ( centers_fields() as $type => $fields ) {
+		foreach ( $fields as $key => $field ) {
+			$keys = 'hours' === $field['type'] ? array_map( fn( $d ) => "hours_$d", array_keys( CENTERS_DAYS ) ) : array( $key );
+			foreach ( $keys as $meta_key ) {
+				register_post_meta(
+					$type,
+					$meta_key,
+					array(
+						'type'          => 'string',
+						'single'        => true,
+						'show_in_rest'  => true,
+						'auth_callback' => fn() => current_user_can( 'edit_posts' ),
+					)
+				);
+			}
+		}
+	}
+}
+
+/* ---------------------------------------------------------------------------
+ * Editing screens
+ * ------------------------------------------------------------------------- */
+
+add_action( 'add_meta_boxes', 'centers_add_meta_boxes' );
+function centers_add_meta_boxes() {
+	foreach ( array_keys( centers_fields() ) as $type ) {
+		add_meta_box( 'centers_fields', 'Details', 'centers_render_meta_box', $type, 'normal', 'high' );
+	}
+}
+
+// The classic editor keeps the meta box and the content field on one simple screen.
+add_filter( 'use_block_editor_for_post_type', fn( $use, $type ) => in_array( $type, array( 'center', 'tenant', 'center_page' ), true ) ? false : $use, 10, 2 );
+
+function centers_render_meta_box( $post ) {
+	wp_nonce_field( 'centers_save', 'centers_nonce' );
+	$fields = centers_fields()[ $post->post_type ];
+	echo '<table class="form-table" role="presentation"><tbody>';
+	foreach ( $fields as $key => $field ) {
+		echo '<tr><th scope="row"><label for="centers_' . esc_attr( $key ) . '">' . esc_html( $field['label'] ) . '</label></th><td>';
+		$value = get_post_meta( $post->ID, $key, true );
+		switch ( $field['type'] ) {
+			case 'textarea':
+				printf( '<textarea class="large-text" rows="3" id="centers_%1$s" name="centers[%1$s]">%2$s</textarea>', esc_attr( $key ), esc_textarea( $value ) );
+				break;
+			case 'center':
+				$centers = get_posts( array( 'post_type' => 'center', 'numberposts' => -1, 'post_status' => 'any' ) );
+				printf( '<select id="centers_%1$s" name="centers[%1$s]"><option value="">Choose a center</option>', esc_attr( $key ) );
+				foreach ( $centers as $c ) {
+					printf( '<option value="%1$s" %2$s>%3$s</option>', esc_attr( $c->post_name ), selected( $value, $c->post_name, false ), esc_html( $c->post_title ) );
+				}
+				echo '</select>';
+				break;
+			case 'hours':
+				echo '<p class="description">24-hour times like <code>09:00-20:00</code>. Type <code>closed</code> for closed days. Leave all empty if unknown.</p>';
+				foreach ( CENTERS_DAYS as $d => $label ) {
+					printf(
+						'<p><label style="display:inline-block;width:7em">%1$s</label><input type="text" name="centers[hours_%2$s]" value="%3$s" placeholder="09:00-20:00" style="width:10em"></p>',
+						esc_html( $label ),
+						esc_attr( $d ),
+						esc_attr( get_post_meta( $post->ID, "hours_$d", true ) )
+					);
+				}
+				break;
+			default:
+				printf(
+					'<input class="regular-text" type="%1$s" id="centers_%2$s" name="centers[%2$s]" value="%3$s">',
+					'url' === $field['type'] ? 'url' : ( 'number' === $field['type'] ? 'number' : 'text' ),
+					esc_attr( $key ),
+					esc_attr( $value )
+				);
+		}
+		if ( ! empty( $field['help'] ) ) {
+			echo '<p class="description">' . esc_html( $field['help'] ) . '</p>';
+		}
+		echo '</td></tr>';
+	}
+	echo '</tbody></table>';
+}
+
+add_action( 'save_post', 'centers_save_meta', 10, 2 );
+function centers_save_meta( $post_id, $post ) {
+	if ( ! isset( $_POST['centers_nonce'] ) || ! wp_verify_nonce( sanitize_key( $_POST['centers_nonce'] ), 'centers_save' ) ) {
+		return;
+	}
+	if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) {
+		return;
+	}
+	if ( ! current_user_can( 'edit_post', $post_id ) || empty( centers_fields()[ $post->post_type ] ) ) {
+		return;
+	}
+	$input = isset( $_POST['centers'] ) ? wp_unslash( (array) $_POST['centers'] ) : array();
+	foreach ( centers_fields()[ $post->post_type ] as $key => $field ) {
+		$keys = 'hours' === $field['type'] ? array_map( fn( $d ) => "hours_$d", array_keys( CENTERS_DAYS ) ) : array( $key );
+		foreach ( $keys as $meta_key ) {
+			$raw = $input[ $meta_key ] ?? '';
+			$val = match ( $field['type'] ) {
+				'url'      => esc_url_raw( trim( $raw ) ),
+				'textarea' => sanitize_textarea_field( $raw ),
+				'hours'    => centers_clean_hours( $raw ),
+				default    => sanitize_text_field( $raw ),
+			};
+			update_post_meta( $post_id, $meta_key, $val );
+		}
+	}
+}
+
+/** Normalizes "9:00 - 17:30" to "09:00-17:30"; keeps "closed"; anything else becomes empty. */
+function centers_clean_hours( $raw ) {
+	$raw = strtolower( trim( (string) $raw ) );
+	if ( 'closed' === $raw ) {
+		return 'closed';
+	}
+	if ( preg_match( '/^(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})$/', $raw, $m ) ) {
+		return sprintf( '%02d:%s-%02d:%s', $m[1], $m[2], $m[3], $m[4] );
+	}
+	return '';
+}
+
+/* ---------------------------------------------------------------------------
+ * Site API: one request returns everything a static build needs.
+ * GET /wp-json/centers/v1/site/{center-slug}
+ * ------------------------------------------------------------------------- */
+
+add_action( 'rest_api_init', 'centers_register_routes' );
+function centers_register_routes() {
+	register_rest_route(
+		'centers/v1',
+		'/site/(?P<slug>[a-z0-9-]+)',
+		array(
+			'methods'             => 'GET',
+			'permission_callback' => '__return_true',
+			'callback'            => 'centers_site_response',
+		)
+	);
+}
+
+function centers_meta( $id, $key ) {
+	$v = get_post_meta( $id, $key, true );
+	return '' === $v ? null : $v;
+}
+
+function centers_hours( $id ) {
+	$out = array();
+	foreach ( array_keys( CENTERS_DAYS ) as $d ) {
+		$v = get_post_meta( $id, "hours_$d", true );
+		if ( $v ) {
+			$out[ $d ] = $v;
+		}
+	}
+	return $out ? $out : null;
+}
+
+function centers_image( $attachment_id ) {
+	if ( ! $attachment_id ) {
+		return null;
+	}
+	$src = wp_get_attachment_image_src( $attachment_id, 'large' );
+	if ( ! $src ) {
+		return null;
+	}
+	return array(
+		'url'    => $src[0],
+		'width'  => $src[1],
+		'height' => $src[2],
+		'alt'    => get_post_meta( $attachment_id, '_wp_attachment_image_alt', true ),
+	);
+}
+
+function centers_site_response( WP_REST_Request $request ) {
+	$slug    = $request['slug'];
+	$centers = get_posts( array( 'post_type' => 'center', 'name' => $slug, 'numberposts' => 1 ) );
+	if ( ! $centers ) {
+		return new WP_Error( 'not_found', 'No published center with that slug.', array( 'status' => 404 ) );
+	}
+	$c = $centers[0];
+
+	$center = array(
+		'slug'         => $c->post_name,
+		'name'         => $c->post_title,
+		'headline'     => centers_meta( $c->ID, 'headline' ),
+		'intro'        => centers_meta( $c->ID, 'intro' ),
+		'address'      => array(
+			'street' => centers_meta( $c->ID, 'street' ),
+			'city'   => centers_meta( $c->ID, 'city' ),
+			'region' => centers_meta( $c->ID, 'region' ),
+			'postal' => centers_meta( $c->ID, 'postal' ),
+		),
+		'neighborhood' => centers_meta( $c->ID, 'neighborhood' ),
+		'phone'        => centers_meta( $c->ID, 'phone' ),
+		'geo'          => centers_meta( $c->ID, 'latitude' ) ? array( 'lat' => (float) centers_meta( $c->ID, 'latitude' ), 'lng' => (float) centers_meta( $c->ID, 'longitude' ) ) : null,
+		'hours'        => centers_hours( $c->ID ),
+		'hoursNote'    => centers_meta( $c->ID, 'hours_note' ),
+		'leasingUrl'   => centers_meta( $c->ID, 'leasing_url' ),
+		'siteUrl'      => centers_meta( $c->ID, 'site_url' ),
+		'heroVideoUrl' => centers_meta( $c->ID, 'hero_video_url' ),
+		'heroImage'    => centers_image( get_post_thumbnail_id( $c->ID ) ),
+	);
+
+	$tenant_posts = get_posts(
+		array(
+			'post_type'   => 'tenant',
+			'numberposts' => -1,
+			'meta_key'    => 'center',
+			'meta_value'  => $slug,
+			'orderby'     => 'title',
+			'order'       => 'ASC',
+		)
+	);
+
+	$used_categories = array();
+	$tenants         = array();
+	foreach ( $tenant_posts as $t ) {
+		$terms    = get_the_terms( $t->ID, 'tenant_category' );
+		$category = $terms && ! is_wp_error( $terms ) ? $terms[0] : null;
+		if ( $category ) {
+			$used_categories[ $category->slug ] = $category;
+		}
+		$tenants[] = array(
+			// A tenant at two centers can be saved as taco-bell-carmichael; the site still uses /directory/taco-bell/.
+			'slug'         => preg_replace( '/-' . preg_quote( $slug, '/' ) . '$/', '', $t->post_name ),
+			'name'         => $t->post_title,
+			'number'       => centers_meta( $t->ID, 'number' ) ? (int) centers_meta( $t->ID, 'number' ) : null,
+			'mapId'        => centers_meta( $t->ID, 'map_id' ),
+			'category'     => $category ? $category->slug : null,
+			'suite'        => centers_meta( $t->ID, 'suite' ),
+			'street'       => centers_meta( $t->ID, 'street' ),
+			'phone'        => centers_meta( $t->ID, 'phone' ),
+			'website'      => centers_meta( $t->ID, 'website' ),
+			'logoUrl'      => centers_meta( $t->ID, 'logo_url' ),
+			'locationNote' => centers_meta( $t->ID, 'location_note' ),
+			'schemaType'   => centers_meta( $t->ID, 'schema_type' ),
+			'featured'     => (bool) centers_meta( $t->ID, 'featured' ),
+			'description'  => trim( wp_strip_all_tags( $t->post_content ) ) ? wpautop( $t->post_content ) : null,
+			'hours'        => centers_hours( $t->ID ),
+			'photo'        => centers_image( get_post_thumbnail_id( $t->ID ) ),
+			'modified'     => get_post_modified_time( 'c', true, $t ),
+		);
+	}
+
+	$categories = array();
+	foreach ( get_terms( array( 'taxonomy' => 'tenant_category', 'hide_empty' => false, 'orderby' => 'term_order' ) ) as $term ) {
+		if ( isset( $used_categories[ $term->slug ] ) ) {
+			$categories[] = array( 'slug' => $term->slug, 'name' => html_entity_decode( $term->name ) );
+		}
+	}
+
+	$pages = array();
+	foreach ( get_posts( array( 'post_type' => 'center_page', 'numberposts' => -1, 'meta_key' => 'center', 'meta_value' => $slug, 'orderby' => 'menu_order', 'order' => 'ASC' ) ) as $p ) {
+		$pages[] = array(
+			// Page slugs are stored as {center}-{page} so all centers can share one install.
+			'slug'           => preg_replace( '/^' . preg_quote( $slug, '/' ) . '-/', '', $p->post_name ),
+			'title'          => $p->post_title,
+			'seoTitle'       => centers_meta( $p->ID, 'seo_title' ),
+			'seoDescription' => centers_meta( $p->ID, 'seo_description' ),
+			'html'           => apply_filters( 'the_content', $p->post_content ),
+		);
+	}
+
+	return rest_ensure_response(
+		array(
+			'center'     => $center,
+			'categories' => $categories,
+			'tenants'    => $tenants,
+			'pages'      => $pages,
+		)
+	);
+}
+
+/* ---------------------------------------------------------------------------
+ * Rebuild the static sites after an edit.
+ * Set in wp-config.php:
+ *   define( 'CENTERS_GITHUB_REPO', 'owner/tsakopoulos-centers' );
+ *   define( 'CENTERS_GITHUB_TOKEN', '...' ); // fine-grained token, Contents: read & write on that repo
+ * Edits within one minute are batched into a single build.
+ * ------------------------------------------------------------------------- */
+
+add_action( 'transition_post_status', 'centers_queue_build', 10, 3 );
+function centers_queue_build( $new, $old, $post ) {
+	if ( ! in_array( $post->post_type, array( 'center', 'tenant', 'center_page' ), true ) ) {
+		return;
+	}
+	if ( 'publish' !== $new && 'publish' !== $old ) {
+		return; // Draft-only edits don't change the public site.
+	}
+	if ( ! wp_next_scheduled( 'centers_trigger_build' ) ) {
+		wp_schedule_single_event( time() + 60, 'centers_trigger_build' );
+	}
+}
+
+add_action( 'centers_trigger_build', 'centers_trigger_build' );
+function centers_trigger_build() {
+	if ( ! defined( 'CENTERS_GITHUB_REPO' ) || ! defined( 'CENTERS_GITHUB_TOKEN' ) ) {
+		update_option( 'centers_last_build', array( 'time' => time(), 'ok' => false, 'message' => 'Build settings are missing from wp-config.php.' ) );
+		return false;
+	}
+	$response = wp_remote_post(
+		'https://api.github.com/repos/' . CENTERS_GITHUB_REPO . '/dispatches',
+		array(
+			'timeout' => 15,
+			'headers' => array(
+				'Authorization' => 'Bearer ' . CENTERS_GITHUB_TOKEN,
+				'Accept'        => 'application/vnd.github+json',
+				'User-Agent'    => 'centers-content',
+			),
+			'body'    => wp_json_encode( array( 'event_type' => 'content-updated' ) ),
+		)
+	);
+	$ok = ! is_wp_error( $response ) && 204 === wp_remote_retrieve_response_code( $response );
+	update_option(
+		'centers_last_build',
+		array(
+			'time'    => time(),
+			'ok'      => $ok,
+			'message' => $ok ? 'Site update started.' : ( is_wp_error( $response ) ? $response->get_error_message() : 'GitHub returned ' . wp_remote_retrieve_response_code( $response ) ),
+		)
+	);
+	return $ok;
+}
+
+// "Update live sites" button in the admin bar, for changes that don't come from a save.
+add_action(
+	'admin_bar_menu',
+	function ( $bar ) {
+		if ( ! current_user_can( 'edit_others_posts' ) ) {
+			return;
+		}
+		$bar->add_node(
+			array(
+				'id'    => 'centers-build',
+				'title' => 'Update live sites',
+				'href'  => wp_nonce_url( admin_url( 'admin-post.php?action=centers_build' ), 'centers_build' ),
+			)
+		);
+	},
+	100
+);
+
+add_action(
+	'admin_post_centers_build',
+	function () {
+		check_admin_referer( 'centers_build' );
+		if ( ! current_user_can( 'edit_others_posts' ) ) {
+			wp_die( 'You can’t update the live sites.' );
+		}
+		centers_trigger_build();
+		wp_safe_redirect( wp_get_referer() ? wp_get_referer() : admin_url() );
+		exit;
+	}
+);
+
+add_action(
+	'admin_notices',
+	function () {
+		$last = get_option( 'centers_last_build' );
+		if ( $last && ! $last['ok'] && current_user_can( 'edit_others_posts' ) ) {
+			printf( '<div class="notice notice-error"><p>The live sites didn’t update: %s</p></div>', esc_html( $last['message'] ) );
+		}
+	}
+);
+
+/* ---------------------------------------------------------------------------
+ * Lockdown: this install is an editor, not a public site.
+ * ------------------------------------------------------------------------- */
+
+add_filter( 'xmlrpc_enabled', '__return_false' );
+add_filter( 'comments_open', '__return_false' );
+add_filter( 'pings_open', '__return_false' );
+add_action(
+	'admin_menu',
+	function () {
+		remove_menu_page( 'edit-comments.php' );
+		remove_menu_page( 'edit.php' ); // Blog posts aren't used.
+	}
+);
+
+// Hide user listings from anonymous API requests.
+add_filter(
+	'rest_endpoints',
+	function ( $endpoints ) {
+		if ( ! is_user_logged_in() ) {
+			unset( $endpoints['/wp/v2/users'], $endpoints['/wp/v2/users/(?P<id>[\d]+)'] );
+		}
+		return $endpoints;
+	}
+);
+
+// Keep this install out of search results.
+add_filter( 'wp_robots', fn( $robots ) => array( 'noindex' => true, 'nofollow' => true ) );
+add_action( 'send_headers', fn() => header( 'X-Robots-Tag: noindex, nofollow' ) );
+add_filter( 'robots_txt', fn() => "User-agent: *\nDisallow: /\n", 99 );
