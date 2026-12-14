@@ -50,7 +50,9 @@ const { hours } = Astro.props;
     el.innerHTML = `<strong class="${open ? 'is-open' : 'is-closed'}">${open ? 'Open' : 'Closed'}</strong>${text ? ' • ' + text : ''}`;
     el.hidden = false;
   }
-  document.querySelectorAll<HTMLElement>('.open-status').forEach(update);
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLElement>('.open-status').forEach(update);
+  });
 </script>
 
 <style>

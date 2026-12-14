@@ -51,7 +51,9 @@ const schema = graph(
 </Base>
 
 <script>
+  document.addEventListener('astro:page-load', () => {
   const list = document.querySelector('[data-tenant-list]')!;
+  if (!list) return;
   const items = [...list.querySelectorAll<HTMLLIElement>('li')];
   const search = document.querySelector<HTMLInputElement>('[data-search]')!;
   const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
@@ -79,6 +81,7 @@ const schema = graph(
     });
   }
   search.addEventListener('input', apply);
+  });
 </script>
 
 <style>
