@@ -48,7 +48,11 @@ The local network also creates dashboards at `/carmichael/wp-admin/` and `/sunri
 - Point `WP_URL` in `web/.env` at the appropriate center's WordPress subsite to work against its content, or leave it empty to use `wordpress/seed`.
 - Never push a local database over the hosted one once real tenant details are in it.
 - Secrets (WordPress passwords, GitHub and Cloudflare tokens) go in a password manager, never in git.
-- Pull requests get a Cloudflare preview link from the deploy workflow.
+- Work on a branch and open a pull request; only `main` deploys. Every push and pull request runs the build, so a red check means the site doesn't build.
+- Before pushing, run `npm run build` in `web/`. It's the same command the workflow runs.
+- Install packages with `npm install <name>` inside `web/` and commit the updated `package-lock.json` with it. The workflow uses `npm ci`, which fails if the lockfile and `package.json` disagree.
+- Use the Node version in `.nvmrc` (`nvm use`). The workflow reads the same file.
+- Pull requests get a Cloudflare preview link once the Cloudflare secrets are set.
 
 ## Content model
 
