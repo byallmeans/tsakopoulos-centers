@@ -2,7 +2,7 @@
 
 Websites for Greenhaven Plaza, Carmichael Village and Sunrise & Cirby.
 
-- **WordPress is the editor only.** One install holds all three centers. Nobody visits it except editors.
+- **WordPress is the editor only.** One Multisite network gives each center its own dashboard and content. Nobody visits it except editors.
 - **Each center's public site is static HTML** built by Astro from WordPress content and hosted on Cloudflare.
 - **Publishing in WordPress rebuilds the live sites** in about two to three minutes.
 
@@ -10,7 +10,8 @@ Websites for Greenhaven Plaza, Carmichael Village and Sunrise & Cirby.
 wordpress/
   plugins/centers-content/   content types, editing fields, site API, build trigger, lockdown
   themes/centers-headless/   sends visitors to the login screen; simplified dashboard
-  seed/                      sample content (greenhaven.json) and the script that loads it
+  seed/                      sample content and local network setup
+  multisite/                 local WordPress Multisite configuration
 web/                         Astro front end, shared by every center
   sites/greenhaven/          colors, public URL, hero photos, Cloudflare config
   src/pages/                 Home, Directory, category pages, tenant pages, Visit/About/Leasing
@@ -33,18 +34,18 @@ npm run dev            # http://localhost:4321
 
 ```sh
 npm install            # in the repo root
-npm run wp:start       # http://localhost:8888/wp-admin  (admin / password), loads sample tenants
+npm run wp:start       # http://localhost:8890/greenhaven/wp-admin  (admin / password)
 cd web
-cp .env.example .env   # set WP_URL=http://localhost:8888
+cp .env.example .env   # set WP_URL=http://localhost:8890/greenhaven
 npm run dev
 ```
 
-`npm run wp:seed` reloads the sample data. It updates existing posts by slug, so it's safe to run again.
+The local network also creates dashboards at `/carmichael/wp-admin/` and `/sunrise-cirby/wp-admin/`. Greenhaven sample content is loaded only when that site is first created; starting WordPress again does not overwrite edits. The other two dashboards start empty. `npm run wp:stop` stops the network. Local WordPress edits do not publish live sites; restart the Astro dev server to refresh its cached content.
 
 ## Working with another developer
 
 - Share this repository. Code moves through git; content lives in WordPress.
-- Point `WP_URL` in `web/.env` at the shared development WordPress to work against real content, or leave it empty to use `wordpress/seed`.
+- Point `WP_URL` in `web/.env` at the appropriate center's WordPress subsite to work against its content, or leave it empty to use `wordpress/seed`.
 - Never push a local database over the hosted one once real tenant details are in it.
 - Secrets (WordPress passwords, GitHub and Cloudflare tokens) go in a password manager, never in git.
 - Pull requests get a Cloudflare preview link from the deploy workflow.
@@ -58,7 +59,7 @@ npm run dev
 | Center page | Visit, About, Leasing and any other page, with SEO title and description |
 | Category | Dining, Grocery & Essentials, Health & Personal Care, Services, Shops |
 
-Hours are entered as `09:00-20:00` or `closed`. Page slugs are stored as `{center}-{page}` (e.g. `greenhaven-visit`) so centers can share one install; the site still uses `/visit/`. A tenant at two centers can be saved as `taco-bell-carmichael` and still gets `/directory/taco-bell/`.
+Hours are entered as `09:00-20:00` or `closed`. Each WordPress subsite owns its tenants and pages. Existing imported page slugs such as `greenhaven-visit` still become `/visit/`; new pages can use `visit` directly. A tenant at two centers is entered separately in each dashboard.
 
 The build reads everything in one request: `GET /wp-json/centers/v1/site/{center}`.
 
@@ -68,12 +69,12 @@ The build reads everything in one request: `GET /wp-json/centers/v1/site/{center
 
 ## Deploying
 
-1. **WordPress host** (Flywheel or Cloudways): upload the plugin and theme, activate both, set permalinks to "Post name", then add in `wp-config.php`:
+1. **WordPress host:** choose a host that supports subdirectory Multisite. Create subsites at `/greenhaven/`, `/carmichael/` and `/sunrise-cirby/`, network-activate the plugin and enable and activate the theme for each. Set the `centers_center_slug` option on each subsite to its corresponding slug, create its Center entry with that slug, and set permalinks to "Post name". Then add in the network's `wp-config.php`:
    ```php
    define( 'CENTERS_GITHUB_REPO', 'owner/tsakopoulos-centers' );
    define( 'CENTERS_GITHUB_TOKEN', '…' ); // fine-grained token: this repo, Contents read & write
    ```
-2. **GitHub repository secrets:** `WP_URL`, `CLOUDFLARE_API_TOKEN` (Workers edit), `CLOUDFLARE_ACCOUNT_ID`.
+2. **GitHub repository secrets:** `WP_URL` is the Multisite network root (for example `https://cms.example.com`, without a center path). The workflow appends the center slug. Also set `CLOUDFLARE_API_TOKEN` (Workers edit) and `CLOUDFLARE_ACCOUNT_ID`.
 3. **Domain:** once it's on Cloudflare, uncomment `routes` in `web/sites/greenhaven/wrangler.jsonc`.
 
 Editors also get an **Update live sites** button in the WordPress toolbar. If a build trigger fails, WordPress shows the reason at the top of the admin.
@@ -81,7 +82,7 @@ Editors also get an **Update live sites** button in the WordPress toolbar. If a 
 ## Adding Carmichael Village or Sunrise & Cirby
 
 1. Copy `web/sites/greenhaven` to `web/sites/<slug>` and change the colors, URL, Worker name and hero photos.
-2. Add the center in WordPress (or a `wordpress/seed/<slug>.json` file).
+2. Add its Center entry, tenants and pages in the corresponding WordPress subsite (or a `wordpress/seed/<slug>.json` file for front-end-only work).
 3. Add `<slug>` to the `center` list in `.github/workflows/deploy.yml`.
 4. Build locally with `CENTER=<slug> npm run dev`.
 

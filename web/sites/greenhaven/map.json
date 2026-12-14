@@ -1,0 +1,3474 @@
+{
+  "id": "greenhaven",
+  "name": "Greenhaven Plaza",
+  "presentation": "directory",
+  "map": {
+    "kind": "schematic",
+    "description": "Schematic layout with compressed parking distances, not to scale. Illustrated Greenhaven site plan, with the main retail row at the rear, three shops to the left, Walgreens to the right, and an open central parking area.",
+    "outlineWidth": 1.2,
+    "projection": {
+      "origin": [
+        100,
+        570
+      ],
+      "matrix": [
+        1,
+        0,
+        0,
+        1
+      ],
+      "heightScale": 1.75,
+      "perspective": {
+        "center": [815, 898],
+        "distance": 1800
+      }
+    },
+    "layout": {
+      "bounds": [
+        100,
+        570,
+        1530,
+        1225
+      ],
+      "boundsHeight": 50,
+      "fitToFeatures": true,
+      "padding": 22,
+      "buildingGroups": [
+        [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+          "11",
+          "12"
+        ],
+        [
+          "13",
+          "14",
+          "15"
+        ],
+        [
+          "16"
+        ]
+      ],
+      "center": [
+        815,
+        898
+      ],
+      "compression": 0.78,
+      "compressionAnchors": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          2
+        ]
+      ]
+    },
+    "ground": [
+      {
+        "type": "polygon",
+        "points": [
+          [
+            124,
+            580
+          ],
+          [
+            1375,
+            580
+          ],
+          [
+            1425,
+            650
+          ],
+          [
+            1460,
+            1030
+          ],
+          [
+            1420,
+            1130
+          ],
+          [
+            280,
+            1250
+          ],
+          [
+            125,
+            1264
+          ]
+        ],
+        "fill": "var(--gh-ground)"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            123,
+            1296
+          ],
+          [
+            1518,
+            1164
+          ],
+          [
+            1518,
+            630
+          ]
+        ],
+        "stroke": "var(--gh-road)",
+        "strokeWidth": 32,
+        "stroke-linejoin": "round",
+        "scaledWidth": {
+          "min": 10,
+          "factor": 32
+        }
+      },
+      {
+        "type": "polygon",
+        "points": [[135,1224],[278,1212],[1416,1095],[1420,1130],[280,1250],[125,1264]],
+        "fill": "var(--gh-landscape)"
+      },
+      {
+        "type": "polygon",
+        "points": [[1407,783],[1437,787],[1457,1025],[1431,1052]],
+        "fill": "var(--gh-landscape)"
+      },
+      {
+        "type": "polygon",
+        "points": [[401,864],[421,864],[421,998],[417,1004],[405,1004],[401,998]],
+        "fill": "var(--gh-landscape)"
+      },
+      {
+        "type": "polygon",
+        "points": [[574,866],[592,866],[592,974],[588,980],[578,980],[574,974]],
+        "fill": "var(--gh-landscape)"
+      },
+      {
+        "type": "polygon",
+        "points": [
+          [
+            188,
+            580
+          ],
+          [
+            897,
+            580
+          ],
+          [
+            897,
+            642
+          ],
+          [
+            1115,
+            642
+          ],
+          [
+            1115,
+            775
+          ],
+          [
+            188,
+            775
+          ]
+        ],
+        "fill": "var(--gh-walk)"
+      },
+      {
+        "type": "polygon",
+        "points": [
+          [
+            128,
+            817
+          ],
+          [
+            264,
+            817
+          ],
+          [
+            264,
+            1112
+          ],
+          [
+            128,
+            1112
+          ]
+        ],
+        "fill": "var(--gh-walk)"
+      },
+      {
+        "type": "polygon",
+        "points": [
+          [
+            1164,
+            770
+          ],
+          [
+            1384,
+            774
+          ],
+          [
+            1406,
+            804
+          ],
+          [
+            1403,
+            993
+          ],
+          [
+            1162,
+            993
+          ],
+          [
+            1118,
+            970
+          ],
+          [
+            1118,
+            893
+          ],
+          [
+            1161,
+            893
+          ]
+        ],
+        "fill": "var(--gh-walk)"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            325,
+            843
+          ],
+          [
+            320,
+            834
+          ],
+          [
+            326,
+            826
+          ],
+          [
+            387,
+            826
+          ],
+          [
+            395,
+            834
+          ],
+          [
+            390,
+            843
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".28",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            325,
+            1026
+          ],
+          [
+            320,
+            1035
+          ],
+          [
+            326,
+            1043
+          ],
+          [
+            387,
+            1043
+          ],
+          [
+            395,
+            1035
+          ],
+          [
+            390,
+            1026
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".28",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            323,
+            872
+          ],
+          [
+            392,
+            834
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24",
+        "stroke-linecap": "round"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            323,
+            894
+          ],
+          [
+            392,
+            856
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24",
+        "stroke-linecap": "round"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            323,
+            916
+          ],
+          [
+            392,
+            878
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24",
+        "stroke-linecap": "round"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            323,
+            938
+          ],
+          [
+            392,
+            900
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24",
+        "stroke-linecap": "round"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            323,
+            960
+          ],
+          [
+            392,
+            922
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24",
+        "stroke-linecap": "round"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            323,
+            982
+          ],
+          [
+            392,
+            944
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24",
+        "stroke-linecap": "round"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            323,
+            1004
+          ],
+          [
+            392,
+            966
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24",
+        "stroke-linecap": "round"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            323,
+            1026
+          ],
+          [
+            392,
+            988
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24",
+        "stroke-linecap": "round"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            433,
+            852
+          ],
+          [
+            428,
+            843
+          ],
+          [
+            434,
+            835
+          ],
+          [
+            481,
+            835
+          ],
+          [
+            489,
+            843
+          ],
+          [
+            484,
+            852
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".28",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            433,
+            996
+          ],
+          [
+            428,
+            1005
+          ],
+          [
+            434,
+            1013
+          ],
+          [
+            481,
+            1013
+          ],
+          [
+            489,
+            1005
+          ],
+          [
+            484,
+            996
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".28",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            431,
+            881
+          ],
+          [
+            486,
+            843
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24",
+        "stroke-linecap": "round"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            431,
+            903
+          ],
+          [
+            486,
+            865
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24",
+        "stroke-linecap": "round"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            431,
+            925
+          ],
+          [
+            486,
+            887
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24",
+        "stroke-linecap": "round"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            431,
+            947
+          ],
+          [
+            486,
+            909
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24",
+        "stroke-linecap": "round"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            431,
+            969
+          ],
+          [
+            486,
+            931
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24",
+        "stroke-linecap": "round"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            431,
+            991
+          ],
+          [
+            486,
+            953
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24",
+        "stroke-linecap": "round"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            431,
+            1013
+          ],
+          [
+            486,
+            975
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24",
+        "stroke-linecap": "round"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            515,
+            852
+          ],
+          [
+            510,
+            843
+          ],
+          [
+            516,
+            835
+          ],
+          [
+            563,
+            835
+          ],
+          [
+            571,
+            843
+          ],
+          [
+            566,
+            852
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".28",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            515,
+            996
+          ],
+          [
+            510,
+            1005
+          ],
+          [
+            516,
+            1013
+          ],
+          [
+            563,
+            1013
+          ],
+          [
+            571,
+            1005
+          ],
+          [
+            566,
+            996
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".28",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            513,
+            843
+          ],
+          [
+            568,
+            881
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24",
+        "stroke-linecap": "round"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            513,
+            865
+          ],
+          [
+            568,
+            903
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24",
+        "stroke-linecap": "round"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            513,
+            887
+          ],
+          [
+            568,
+            925
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24",
+        "stroke-linecap": "round"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            513,
+            909
+          ],
+          [
+            568,
+            947
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24",
+        "stroke-linecap": "round"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            513,
+            931
+          ],
+          [
+            568,
+            969
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24",
+        "stroke-linecap": "round"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            513,
+            953
+          ],
+          [
+            568,
+            991
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24",
+        "stroke-linecap": "round"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            513,
+            975
+          ],
+          [
+            568,
+            1013
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24",
+        "stroke-linecap": "round"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            601,
+            872
+          ],
+          [
+            596,
+            863
+          ],
+          [
+            602,
+            855
+          ],
+          [
+            648,
+            855
+          ],
+          [
+            656,
+            863
+          ],
+          [
+            651,
+            872
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".28",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            601,
+            977
+          ],
+          [
+            596,
+            986
+          ],
+          [
+            602,
+            994
+          ],
+          [
+            648,
+            994
+          ],
+          [
+            656,
+            986
+          ],
+          [
+            651,
+            977
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".28",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            599,
+            901
+          ],
+          [
+            653,
+            863
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24",
+        "stroke-linecap": "round"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            599,
+            923
+          ],
+          [
+            653,
+            885
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24",
+        "stroke-linecap": "round"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            599,
+            945
+          ],
+          [
+            653,
+            907
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24",
+        "stroke-linecap": "round"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            599,
+            967
+          ],
+          [
+            653,
+            929
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24",
+        "stroke-linecap": "round"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            599,
+            989
+          ],
+          [
+            653,
+            951
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24",
+        "stroke-linecap": "round"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            696,
+            872
+          ],
+          [
+            691,
+            863
+          ],
+          [
+            697,
+            855
+          ],
+          [
+            744,
+            855
+          ],
+          [
+            752,
+            863
+          ],
+          [
+            747,
+            872
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".28",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            696,
+            977
+          ],
+          [
+            691,
+            986
+          ],
+          [
+            697,
+            994
+          ],
+          [
+            744,
+            994
+          ],
+          [
+            752,
+            986
+          ],
+          [
+            747,
+            977
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".28",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            694,
+            863
+          ],
+          [
+            749,
+            901
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24",
+        "stroke-linecap": "round"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            694,
+            885
+          ],
+          [
+            749,
+            923
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24",
+        "stroke-linecap": "round"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            694,
+            907
+          ],
+          [
+            749,
+            945
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24",
+        "stroke-linecap": "round"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            694,
+            929
+          ],
+          [
+            749,
+            967
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24",
+        "stroke-linecap": "round"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            694,
+            951
+          ],
+          [
+            749,
+            989
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24",
+        "stroke-linecap": "round"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            799,
+            872
+          ],
+          [
+            794,
+            863
+          ],
+          [
+            800,
+            855
+          ],
+          [
+            847,
+            855
+          ],
+          [
+            855,
+            863
+          ],
+          [
+            850,
+            872
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".28",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            799,
+            977
+          ],
+          [
+            794,
+            986
+          ],
+          [
+            800,
+            994
+          ],
+          [
+            847,
+            994
+          ],
+          [
+            855,
+            986
+          ],
+          [
+            850,
+            977
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".28",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            797,
+            901
+          ],
+          [
+            852,
+            863
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24",
+        "stroke-linecap": "round"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            797,
+            923
+          ],
+          [
+            852,
+            885
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24",
+        "stroke-linecap": "round"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            797,
+            945
+          ],
+          [
+            852,
+            907
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24",
+        "stroke-linecap": "round"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            797,
+            967
+          ],
+          [
+            852,
+            929
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24",
+        "stroke-linecap": "round"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            797,
+            989
+          ],
+          [
+            852,
+            951
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24",
+        "stroke-linecap": "round"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            904,
+            872
+          ],
+          [
+            899,
+            863
+          ],
+          [
+            905,
+            855
+          ],
+          [
+            951,
+            855
+          ],
+          [
+            959,
+            863
+          ],
+          [
+            954,
+            872
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".28",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            904,
+            977
+          ],
+          [
+            899,
+            986
+          ],
+          [
+            905,
+            994
+          ],
+          [
+            951,
+            994
+          ],
+          [
+            959,
+            986
+          ],
+          [
+            954,
+            977
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".28",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            902,
+            863
+          ],
+          [
+            956,
+            901
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24",
+        "stroke-linecap": "round"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            902,
+            885
+          ],
+          [
+            956,
+            923
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24",
+        "stroke-linecap": "round"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            902,
+            907
+          ],
+          [
+            956,
+            945
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24",
+        "stroke-linecap": "round"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            902,
+            929
+          ],
+          [
+            956,
+            967
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24",
+        "stroke-linecap": "round"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            902,
+            951
+          ],
+          [
+            956,
+            989
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24",
+        "stroke-linecap": "round"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            1007,
+            852
+          ],
+          [
+            1002,
+            843
+          ],
+          [
+            1008,
+            835
+          ],
+          [
+            1055,
+            835
+          ],
+          [
+            1063,
+            843
+          ],
+          [
+            1058,
+            852
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".28",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            1007,
+            977
+          ],
+          [
+            1002,
+            986
+          ],
+          [
+            1008,
+            994
+          ],
+          [
+            1055,
+            994
+          ],
+          [
+            1063,
+            986
+          ],
+          [
+            1058,
+            977
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".28",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            1005,
+            881
+          ],
+          [
+            1060,
+            843
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24",
+        "stroke-linecap": "round"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            1005,
+            903
+          ],
+          [
+            1060,
+            865
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24",
+        "stroke-linecap": "round"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            1005,
+            925
+          ],
+          [
+            1060,
+            887
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24",
+        "stroke-linecap": "round"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            1005,
+            947
+          ],
+          [
+            1060,
+            909
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24",
+        "stroke-linecap": "round"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            1005,
+            969
+          ],
+          [
+            1060,
+            931
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24",
+        "stroke-linecap": "round"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            1005,
+            991
+          ],
+          [
+            1060,
+            953
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24",
+        "stroke-linecap": "round"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            248,
+            848
+          ],
+          [
+            280,
+            835
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            248,
+            872
+          ],
+          [
+            280,
+            859
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            248,
+            896
+          ],
+          [
+            280,
+            883
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            248,
+            920
+          ],
+          [
+            280,
+            907
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            248,
+            944
+          ],
+          [
+            280,
+            931
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            248,
+            968
+          ],
+          [
+            280,
+            955
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            248,
+            992
+          ],
+          [
+            280,
+            979
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            248,
+            1016
+          ],
+          [
+            280,
+            1003
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            248,
+            1040
+          ],
+          [
+            280,
+            1027
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            248,
+            1064
+          ],
+          [
+            280,
+            1051
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            248,
+            1088
+          ],
+          [
+            280,
+            1075
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            217,
+            765
+          ],
+          [
+            217,
+            795
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            244,
+            765
+          ],
+          [
+            244,
+            795
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            271,
+            765
+          ],
+          [
+            271,
+            795
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            298,
+            765
+          ],
+          [
+            298,
+            795
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            325,
+            765
+          ],
+          [
+            325,
+            795
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            352,
+            765
+          ],
+          [
+            352,
+            795
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            379,
+            765
+          ],
+          [
+            379,
+            795
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            406,
+            765
+          ],
+          [
+            406,
+            795
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            433,
+            765
+          ],
+          [
+            433,
+            795
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            460,
+            765
+          ],
+          [
+            460,
+            795
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            487,
+            765
+          ],
+          [
+            487,
+            795
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            514,
+            765
+          ],
+          [
+            514,
+            795
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            541,
+            765
+          ],
+          [
+            541,
+            795
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            568,
+            765
+          ],
+          [
+            568,
+            795
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            595,
+            765
+          ],
+          [
+            595,
+            795
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            676,
+            765
+          ],
+          [
+            676,
+            795
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            703,
+            765
+          ],
+          [
+            703,
+            795
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            730,
+            765
+          ],
+          [
+            730,
+            795
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            757,
+            765
+          ],
+          [
+            757,
+            795
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            784,
+            765
+          ],
+          [
+            784,
+            795
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            811,
+            765
+          ],
+          [
+            811,
+            795
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            838,
+            765
+          ],
+          [
+            838,
+            795
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            865,
+            765
+          ],
+          [
+            865,
+            795
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            892,
+            765
+          ],
+          [
+            892,
+            795
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            919,
+            765
+          ],
+          [
+            919,
+            795
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            946,
+            765
+          ],
+          [
+            946,
+            795
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            973,
+            765
+          ],
+          [
+            973,
+            795
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            1000,
+            765
+          ],
+          [
+            1000,
+            795
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            1027,
+            765
+          ],
+          [
+            1027,
+            795
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            1054,
+            765
+          ],
+          [
+            1054,
+            795
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            1081,
+            765
+          ],
+          [
+            1081,
+            795
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            904,
+            601
+          ],
+          [
+            904,
+            625
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            932,
+            601
+          ],
+          [
+            932,
+            625
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            960,
+            601
+          ],
+          [
+            960,
+            625
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            988,
+            601
+          ],
+          [
+            988,
+            625
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            1016,
+            601
+          ],
+          [
+            1016,
+            625
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            1044,
+            601
+          ],
+          [
+            1044,
+            625
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            1072,
+            601
+          ],
+          [
+            1072,
+            625
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            1100,
+            601
+          ],
+          [
+            1100,
+            625
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            1128,
+            601
+          ],
+          [
+            1128,
+            625
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            1156,
+            601
+          ],
+          [
+            1156,
+            625
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            1184,
+            601
+          ],
+          [
+            1184,
+            625
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            1212,
+            601
+          ],
+          [
+            1212,
+            625
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            1240,
+            601
+          ],
+          [
+            1240,
+            625
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            1268,
+            601
+          ],
+          [
+            1268,
+            625
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            1296,
+            601
+          ],
+          [
+            1296,
+            625
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            1324,
+            601
+          ],
+          [
+            1324,
+            625
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            1352,
+            601
+          ],
+          [
+            1352,
+            625
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            1380,
+            601
+          ],
+          [
+            1380,
+            625
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            1143,
+            674
+          ],
+          [
+            1143,
+            729
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            1172,
+            674
+          ],
+          [
+            1172,
+            729
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            1201,
+            674
+          ],
+          [
+            1201,
+            729
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            1230,
+            674
+          ],
+          [
+            1230,
+            729
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            1259,
+            674
+          ],
+          [
+            1259,
+            729
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            1288,
+            674
+          ],
+          [
+            1288,
+            729
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            1317,
+            674
+          ],
+          [
+            1317,
+            729
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            1346,
+            674
+          ],
+          [
+            1346,
+            729
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            1375,
+            674
+          ],
+          [
+            1375,
+            729
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            137,
+            625
+          ],
+          [
+            186,
+            625
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            137,
+            650
+          ],
+          [
+            186,
+            650
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            137,
+            675
+          ],
+          [
+            186,
+            675
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            137,
+            700
+          ],
+          [
+            186,
+            700
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            137,
+            725
+          ],
+          [
+            186,
+            725
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            137,
+            750
+          ],
+          [
+            186,
+            750
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      },
+      {
+        "type": "polyline",
+        "points": [
+          [
+            137,
+            775
+          ],
+          [
+            186,
+            775
+          ]
+        ],
+        "stroke": "var(--gh-mark)",
+        "strokeWidth": 0.85,
+        "opacity": ".24"
+      }
+    ],
+    "labels": [
+      {
+        "text": "FLORIN ROAD",
+        "position": [
+          785,
+          1231
+        ],
+        "angle": -6,
+        "size": 12,
+        "letterSpacing": 0,
+        "minWidth": 0,
+        "mode": "rotate"
+      },
+      {
+        "text": "RIVERSIDE BLVD.",
+        "position": [
+          1518,
+          851
+        ],
+        "angle": -106,
+        "size": 11,
+        "letterSpacing": 1.5,
+        "minWidth": 520,
+        "mode": "translate"
+      }
+    ],
+    "shops": [
+      {
+        "id": "0",
+        "name": "ACE Hardware",
+        "suite": "388",
+        "listed": true,
+        "footprint": [
+          [
+            206,
+            591
+          ],
+          [
+            425,
+            591
+          ],
+          [
+            425,
+            739
+          ],
+          [
+            206,
+            739
+          ]
+        ],
+        "height": 38,
+        "storefront": [
+          [
+            206,
+            739.3
+          ],
+          [
+            425,
+            739.3
+          ]
+        ]
+      },
+      {
+        "id": "1",
+        "name": "Chiropractic",
+        "suite": "376",
+        "listed": true,
+        "footprint": [
+          [
+            425,
+            591
+          ],
+          [
+            461,
+            591
+          ],
+          [
+            461,
+            739
+          ],
+          [
+            425,
+            739
+          ]
+        ],
+        "height": 38,
+        "storefront": [
+          [
+            425,
+            739.3
+          ],
+          [
+            461,
+            739.3
+          ]
+        ]
+      },
+      {
+        "id": "2",
+        "name": "JLA Comics",
+        "suite": "374",
+        "listed": true,
+        "footprint": [
+          [
+            461,
+            591
+          ],
+          [
+            497,
+            591
+          ],
+          [
+            497,
+            739
+          ],
+          [
+            461,
+            739
+          ]
+        ],
+        "height": 38,
+        "storefront": [
+          [
+            461,
+            739.3
+          ],
+          [
+            497,
+            739.3
+          ]
+        ]
+      },
+      {
+        "id": "3",
+        "name": "Through the Looking Glass",
+        "suite": "372",
+        "listed": true,
+        "footprint": [
+          [
+            497,
+            591
+          ],
+          [
+            527,
+            591
+          ],
+          [
+            527,
+            739
+          ],
+          [
+            497,
+            739
+          ]
+        ],
+        "height": 38,
+        "storefront": [
+          [
+            497,
+            739.3
+          ],
+          [
+            527,
+            739.3
+          ]
+        ]
+      },
+      {
+        "id": "4",
+        "name": "Hair and Nail",
+        "suite": "368",
+        "listed": true,
+        "footprint": [
+          [
+            527,
+            591
+          ],
+          [
+            566,
+            591
+          ],
+          [
+            566,
+            739
+          ],
+          [
+            527,
+            739
+          ]
+        ],
+        "height": 38,
+        "storefront": [
+          [
+            527,
+            739.3
+          ],
+          [
+            566,
+            739.3
+          ]
+        ]
+      },
+      {
+        "id": "5",
+        "name": "Greenhaven Bikes",
+        "suite": "364",
+        "listed": true,
+        "footprint": [
+          [
+            566,
+            591
+          ],
+          [
+            616,
+            591
+          ],
+          [
+            616,
+            739
+          ],
+          [
+            566,
+            739
+          ]
+        ],
+        "height": 38,
+        "storefront": [
+          [
+            566,
+            739.3
+          ],
+          [
+            616,
+            739.3
+          ]
+        ]
+      },
+      {
+        "id": "6",
+        "name": "Manley’s Donuts",
+        "suite": "360",
+        "listed": true,
+        "footprint": [
+          [
+            616,
+            591
+          ],
+          [
+            656,
+            591
+          ],
+          [
+            656,
+            739
+          ],
+          [
+            616,
+            739
+          ]
+        ],
+        "height": 38,
+        "storefront": [
+          [
+            616,
+            739.3
+          ],
+          [
+            656,
+            739.3
+          ]
+        ]
+      },
+      {
+        "id": "7",
+        "name": "Edokko Restaurant",
+        "suite": "358",
+        "listed": true,
+        "footprint": [
+          [
+            656,
+            591
+          ],
+          [
+            693,
+            591
+          ],
+          [
+            693,
+            755
+          ],
+          [
+            656,
+            755
+          ]
+        ],
+        "height": 38,
+        "storefront": [
+          [
+            656,
+            755.3
+          ],
+          [
+            693,
+            755.3
+          ]
+        ]
+      },
+      {
+        "id": "8",
+        "name": "Taco Bell",
+        "suite": "356",
+        "listed": true,
+        "footprint": [
+          [
+            693,
+            591
+          ],
+          [
+            735,
+            591
+          ],
+          [
+            735,
+            755
+          ],
+          [
+            693,
+            755
+          ]
+        ],
+        "height": 38,
+        "storefront": [
+          [
+            693,
+            755.3
+          ],
+          [
+            735,
+            755.3
+          ]
+        ]
+      },
+      {
+        "id": "9",
+        "name": "Dollar Tree",
+        "suite": "350–354",
+        "listed": true,
+        "footprint": [
+          [
+            735,
+            591
+          ],
+          [
+            883,
+            591
+          ],
+          [
+            883,
+            755
+          ],
+          [
+            735,
+            755
+          ]
+        ],
+        "height": 38,
+        "storefront": [
+          [
+            735,
+            755.3
+          ],
+          [
+            883,
+            755.3
+          ]
+        ]
+      },
+      {
+        "id": "10",
+        "name": "Jaquelyn’s Hair",
+        "suite": "340",
+        "listed": true,
+        "footprint": [
+          [
+            883,
+            658
+          ],
+          [
+            958,
+            658
+          ],
+          [
+            958,
+            739
+          ],
+          [
+            883,
+            739
+          ]
+        ],
+        "height": 38,
+        "storefront": [
+          [
+            883,
+            739.3
+          ],
+          [
+            958,
+            739.3
+          ]
+        ]
+      },
+      {
+        "id": "11",
+        "name": "Available · 1,000 SF",
+        "suite": "310",
+        "listed": false,
+        "footprint": [
+          [
+            958,
+            658
+          ],
+          [
+            990,
+            658
+          ],
+          [
+            990,
+            739
+          ],
+          [
+            958,
+            739
+          ]
+        ],
+        "height": 38,
+        "storefront": [
+          [
+            958,
+            739.3
+          ],
+          [
+            990,
+            739.3
+          ]
+        ]
+      },
+      {
+        "id": "12",
+        "name": "Available · 3,250 SF",
+        "suite": "300",
+        "listed": false,
+        "footprint": [
+          [
+            990,
+            658
+          ],
+          [
+            1095,
+            658
+          ],
+          [
+            1095,
+            739
+          ],
+          [
+            990,
+            739
+          ]
+        ],
+        "height": 38,
+        "storefront": [
+          [
+            990,
+            739.3
+          ],
+          [
+            1095,
+            739.3
+          ]
+        ]
+      },
+      {
+        "id": "13",
+        "name": "Incredible Pets",
+        "suite": "390",
+        "listed": true,
+        "footprint": [
+          [
+            143,
+            834
+          ],
+          [
+            240,
+            834
+          ],
+          [
+            240,
+            952
+          ],
+          [
+            143,
+            952
+          ]
+        ],
+        "height": 38,
+        "storefront": [
+          [
+            240.3,
+            834
+          ],
+          [
+            240.3,
+            952
+          ]
+        ]
+      },
+      {
+        "id": "14",
+        "name": "State Farm",
+        "suite": "392",
+        "listed": true,
+        "footprint": [
+          [
+            143,
+            952
+          ],
+          [
+            240,
+            952
+          ],
+          [
+            240,
+            990
+          ],
+          [
+            143,
+            990
+          ]
+        ],
+        "height": 38,
+        "storefront": [
+          [
+            240.3,
+            952
+          ],
+          [
+            240.3,
+            990
+          ]
+        ]
+      },
+      {
+        "id": "15",
+        "name": "Round Table Pizza",
+        "suite": "398",
+        "listed": true,
+        "footprint": [
+          [
+            143,
+            990
+          ],
+          [
+            240,
+            990
+          ],
+          [
+            240,
+            1094
+          ],
+          [
+            143,
+            1094
+          ]
+        ],
+        "height": 38,
+        "storefront": [
+          [
+            240.3,
+            990
+          ],
+          [
+            240.3,
+            1094
+          ]
+        ]
+      },
+      {
+        "id": "16",
+        "name": "Walgreens",
+        "suite": "250",
+        "listed": true,
+        "footprint": [
+          [
+            1182,
+            784
+          ],
+          [
+            1365,
+            790
+          ],
+          [
+            1388,
+            809
+          ],
+          [
+            1383,
+            975
+          ],
+          [
+            1183,
+            975
+          ],
+          [
+            1178,
+            954
+          ],
+          [
+            1139,
+            954
+          ],
+          [
+            1139,
+            909
+          ],
+          [
+            1180,
+            909
+          ]
+        ],
+        "height": 38,
+        "storefront": [
+          [
+            1183,
+            975.3
+          ],
+          [
+            1383,
+            975.3
+          ]
+        ]
+      }
+    ],
+    "showMarkers": true,
+    "desktopMarkerRadius": 11,
+    "buildingStyle": "sunrise"
+  }
+}

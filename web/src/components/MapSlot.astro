@@ -1,28 +1,89 @@
 ---
-/**
- * Placeholder for the interactive site plan. Swap this component's markup for the
- * map embed when the maps are integrated. `tenant` is the tenant slug to highlight, if any.
- */
-interface Props { tenant?: string; label?: string; compact?: boolean }
-const { tenant, label = 'Interactive site plan', compact = false } = Astro.props;
+import { getSite } from '../lib/site';
+import { greenhavenMapId } from '../lib/property-map/greenhaven';
+import { renderMap } from '../lib/property-map/map-renderer.mjs';
+import greenhaven from '../../sites/greenhaven/map.json';
+interface Props { tenant?: string; compact?: boolean }
+const { tenant: selected, compact = false } = Astro.props;
+const site = await getSite();
+const isGreenhaven = site.center.slug === 'greenhaven';
+const byShape = new Map(site.tenants.map(t => [greenhavenMapId(t), t]).filter(([id]) => id !== undefined));
+const map = {
+  ...greenhaven.map,
+  shops: greenhaven.map.shops.map(shape => {
+    const t = byShape.get(shape.id);
+    return { ...shape, name: t?.name ?? shape.name, listed: !!t && t.number != null, number: t?.number };
+  }),
+};
+const initial = isGreenhaven ? renderMap(map, 800) : null;
+const links = Object.fromEntries([...byShape].map(([id, t]) => [id, { name: t.name, path: t.path }]));
+const selectedShape = site.tenants.find(t => t.slug === selected);
 ---
-<div class:list={['map-slot', { 'map-slot--compact': compact }]} data-map-slot data-tenant={tenant}>
-  <svg viewBox="0 0 200 120" aria-hidden="true" focusable="false">
-    <path d="M30 18h120l-6 22H24Zm128 12h26l10 44h-26ZM12 50h22l-8 56H4Z" fill="currentColor" opacity=".18" />
-    <path d="M40 54h108l26 52H26Z" fill="none" stroke="currentColor" stroke-dasharray="3 4" opacity=".35" />
-  </svg>
-  <p>{label} coming soon</p>
-</div>
+{initial ? (
+  <div class:list={['property-map', { 'property-map--compact': compact }]} data-property-map data-map={JSON.stringify(map)} data-links={JSON.stringify(links)} data-selected={selectedShape ? greenhavenMapId(selectedShape) : undefined}>
+    <svg class="property-map__svg" viewBox={`0 0 ${initial.width} ${initial.height}`} role="group" aria-label="Greenhaven Plaza map" set:html={initial.svg} />
+    <span class="visually-hidden" aria-live="polite" data-map-status></span>
+  </div>
+) : <div class="property-map__unavailable">Site plan coming soon.</div>}
+
+<script>
+  import { renderMap } from '../lib/property-map/map-renderer.mjs';
+  document.querySelectorAll<HTMLElement>('[data-property-map]').forEach(root => {
+    const svg = root.querySelector<SVGSVGElement>('svg')!;
+    const status = root.querySelector<HTMLElement>('[data-map-status]')!;
+    const map = JSON.parse(root.dataset.map!);
+    const links: Record<string, {name: string; path: string}> = JSON.parse(root.dataset.links!);
+    const selected = root.dataset.selected;
+    let active = selected;
+    let width = 0;
+    function paint(id?: string) {
+      active = id || selected;
+      svg.querySelectorAll<SVGElement>('[data-roof]').forEach(el => el.setAttribute('fill', el.dataset.roof === active ? 'var(--gh-sage)' : 'var(--gh-roof)'));
+      svg.querySelectorAll<SVGElement>('[data-marker]').forEach(el => el.classList.toggle('is-active', el.dataset.marker === active));
+      status.textContent = active && links[active] ? `${links[active].name} highlighted on the map.` : '';
+    }
+    function draw() {
+      const nextWidth = Math.round(root.clientWidth);
+      if (nextWidth < 40 || nextWidth === width) return;
+      width = nextWidth;
+      const result = renderMap(map, width);
+      svg.setAttribute('viewBox', `0 0 ${result.width} ${result.height}`);
+      svg.innerHTML = result.svg;
+      svg.querySelectorAll<SVGElement>('.shop-building[data-shop]').forEach(el => {
+        const shop = links[el.dataset.shop!];
+        if (!shop) return;
+        el.setAttribute('tabindex', '0');
+        el.setAttribute('role', 'link');
+        el.setAttribute('aria-label', `View ${shop.name}`);
+      });
+      paint(active);
+    }
+    const findId = (target: EventTarget | null) => (target as Element | null)?.closest?.<HTMLElement>('[data-shop]')?.dataset.shop;
+    svg.addEventListener('pointerover', e => { const id = findId(e.target); if (id && links[id]) paint(id); });
+    svg.addEventListener('pointerleave', () => paint());
+    svg.addEventListener('focusin', e => paint(findId(e.target)));
+    svg.addEventListener('focusout', () => paint());
+    svg.addEventListener('click', e => { const id = findId(e.target); if (id && links[id]) location.href = links[id].path; });
+    svg.addEventListener('keydown', e => { const id = findId(e.target); if (id && links[id] && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); location.href = links[id].path; } });
+    document.querySelectorAll<HTMLElement>('[data-map-id]').forEach(el => {
+      el.addEventListener('pointerenter', () => paint(el.dataset.mapId));
+      el.addEventListener('pointerleave', () => paint());
+      el.addEventListener('focusin', () => paint(el.dataset.mapId));
+      el.addEventListener('focusout', () => paint());
+    });
+    new ResizeObserver(draw).observe(root);
+    draw();
+  });
+</script>
 
 <style>
-  .map-slot {
-    display: grid; place-items: center; align-content: center; gap: 1rem;
-    aspect-ratio: 4 / 3; width: 100%;
-    border: 2px dashed var(--line); border-radius: 1rem;
-    color: var(--ink-soft); background: color-mix(in srgb, var(--white) 45%, transparent);
-    text-align: center; padding: 2rem;
-  }
-  .map-slot svg { width: min(16rem, 70%); color: var(--brand); }
-  .map-slot p { font-size: var(--step--1); }
-  .map-slot--compact { aspect-ratio: 16 / 10; }
+  .property-map { --gh-roof: #fffdf7; --gh-wall: #ad8963; --gh-wall-light: #e5ca9d; --gh-fascia: #b8d45d; --gh-edge: #1d3e32; --gh-window: #82a887; --gh-glass-frame: #1d3e32; --gh-sage: #b8d45d; --gh-roof-ink: #1d3e32; --gh-ground: #67706a; --gh-road: #b8bdb9; --gh-walk: #dcd5c1; --gh-mark: #f7f5e8; --gh-landscape: #83a94c; min-width: 0; border: 1px solid var(--line); border-radius: 1rem; overflow: hidden; background: var(--white); }
+  .property-map__svg { display: block; width: 100%; height: auto; }
+  .property-map :global(.shop-building[role='link']), .property-map :global(.gh-marker) { cursor: pointer; }
+  .property-map :global(.shop-building:focus-visible) { outline: none; filter: drop-shadow(0 0 3px #162e21); }
+  .property-map :global(.gh-marker circle) { fill: #fffdf7; stroke: #1d3e32; stroke-width: 1.5; }
+  .property-map :global(.gh-marker text) { fill: #1d3e32; pointer-events: none; }
+  .property-map :global(.gh-marker.is-active circle) { fill: #b8d45d; }
+  .property-map :global(svg > text) { --gh-mark: #293b32; font-weight: 600; }
+  .property-map__unavailable { padding: 2rem; border: 1px dashed var(--line); border-radius: 1rem; }
 </style>
