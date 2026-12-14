@@ -28,6 +28,8 @@ const selectedShape = site.tenants.find(t => t.slug === selected);
 
 <script>
   import { renderMap } from '../lib/property-map/map-renderer.mjs';
+  import { navigate } from 'astro:transitions/client';
+  document.addEventListener('astro:page-load', () => {
   document.querySelectorAll<HTMLElement>('[data-property-map]').forEach(root => {
     const svg = root.querySelector<SVGSVGElement>('svg')!;
     const status = root.querySelector<HTMLElement>('[data-map-status]')!;
@@ -63,16 +65,19 @@ const selectedShape = site.tenants.find(t => t.slug === selected);
     svg.addEventListener('pointerleave', () => paint());
     svg.addEventListener('focusin', e => paint(findId(e.target)));
     svg.addEventListener('focusout', () => paint());
-    svg.addEventListener('click', e => { const id = findId(e.target); if (id && links[id]) location.href = links[id].path; });
-    svg.addEventListener('keydown', e => { const id = findId(e.target); if (id && links[id] && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); location.href = links[id].path; } });
+    svg.addEventListener('click', e => { const id = findId(e.target); if (id && links[id]) navigate(links[id].path); });
+    svg.addEventListener('keydown', e => { const id = findId(e.target); if (id && links[id] && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); navigate(links[id].path); } });
     document.querySelectorAll<HTMLElement>('[data-map-id]').forEach(el => {
       el.addEventListener('pointerenter', () => paint(el.dataset.mapId));
       el.addEventListener('pointerleave', () => paint());
       el.addEventListener('focusin', () => paint(el.dataset.mapId));
       el.addEventListener('focusout', () => paint());
     });
-    new ResizeObserver(draw).observe(root);
+    const observer = new ResizeObserver(draw);
+    observer.observe(root);
+    document.addEventListener('astro:before-swap', () => observer.disconnect(), { once: true });
     draw();
+  });
   });
 </script>
 

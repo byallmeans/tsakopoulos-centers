@@ -61,13 +61,15 @@ const description = c.intro ?? `${c.name} at ${c.address.street}, ${cityLine(sit
 
 <script>
   // Play the hero video only where it won't cost the visitor: wide screens, motion allowed, no data saver.
-  const video = document.querySelector<HTMLVideoElement>('.hero__video');
-  const conn = (navigator as any).connection;
-  if (video && matchMedia('(min-width: 45rem) and (prefers-reduced-motion: no-preference)').matches && !conn?.saveData) {
-    video.src = video.dataset.src!;
-    video.addEventListener('playing', () => video.classList.add('is-playing'), { once: true });
-    video.play().catch(() => {});
-  }
+  document.addEventListener('astro:page-load', () => {
+    const video = document.querySelector<HTMLVideoElement>('.hero__video');
+    const conn = (navigator as any).connection;
+    if (video && matchMedia('(min-width: 45rem) and (prefers-reduced-motion: no-preference)').matches && !conn?.saveData) {
+      video.src = video.dataset.src!;
+      video.addEventListener('playing', () => video.classList.add('is-playing'), { once: true });
+      video.play().catch(() => {});
+    }
+  });
 </script>
 
 <style>

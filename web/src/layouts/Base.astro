@@ -3,6 +3,7 @@ import '@fontsource-variable/inter';
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import { ClientRouter } from 'astro:transitions';
 import type { Site } from '../lib/site';
 
 interface Props {
@@ -23,6 +24,7 @@ const vars = Object.entries(config.colors).map(([k, v]) => `--${k}:${v}`).join('
 <!doctype html>
 <html lang="en" style={vars}>
   <head>
+    <ClientRouter fallback="swap" />
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
