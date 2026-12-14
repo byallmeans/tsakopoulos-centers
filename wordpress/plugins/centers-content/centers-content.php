@@ -21,13 +21,18 @@ const CENTERS_DAYS = array(
 	'sun' => 'Sunday',
 );
 
+/** Local Multisite saves must not trigger live builds. */
+function centers_local_multisite() {
+	return is_multisite() && 'local' === wp_get_environment_type();
+}
+
 /**
  * Field definitions per post type. Each field is stored as post meta and shown in a meta box.
  * type: text | url | textarea | number | center | hours
  */
 function centers_fields() {
 	$hours = array( 'hours' => array( 'label' => 'Hours', 'type' => 'hours' ) );
-	return array(
+	$fields = array(
 		'center'      => array_merge(
 			array(
 				'headline'       => array( 'label' => 'Home page headline (H1)', 'type' => 'text', 'help' => 'Include the center name. Example: Greenhaven Plaza, your neighborhood shopping center' ),
@@ -69,6 +74,11 @@ function centers_fields() {
 			'seo_description' => array( 'label' => 'SEO description', 'type' => 'textarea' ),
 		),
 	);
+	// In a configured Multisite dashboard, the site itself identifies the center.
+	if ( is_multisite() && get_option( 'centers_center_slug' ) ) {
+		unset( $fields['tenant']['center'], $fields['center_page']['center'] );
+	}
+	return $fields;
 }
 
 /* ---------------------------------------------------------------------------
@@ -228,6 +238,12 @@ function centers_save_meta( $post_id, $post ) {
 				default    => sanitize_text_field( $raw ),
 			};
 			update_post_meta( $post_id, $meta_key, $val );
+		}
+	}
+	if ( is_multisite() && in_array( $post->post_type, array( 'tenant', 'center_page' ), true ) ) {
+		$center = get_option( 'centers_center_slug' );
+		if ( $center ) {
+			update_post_meta( $post_id, 'center', sanitize_title( $center ) );
 		}
 	}
 }
@@ -404,6 +420,9 @@ function centers_site_response( WP_REST_Request $request ) {
 
 add_action( 'transition_post_status', 'centers_queue_build', 10, 3 );
 function centers_queue_build( $new, $old, $post ) {
+	if ( centers_local_multisite() ) {
+		return;
+	}
 	if ( ! in_array( $post->post_type, array( 'center', 'tenant', 'center_page' ), true ) ) {
 		return;
 	}
@@ -417,6 +436,9 @@ function centers_queue_build( $new, $old, $post ) {
 
 add_action( 'centers_trigger_build', 'centers_trigger_build' );
 function centers_trigger_build() {
+	if ( centers_local_multisite() ) {
+		return false;
+	}
 	if ( ! defined( 'CENTERS_GITHUB_REPO' ) || ! defined( 'CENTERS_GITHUB_TOKEN' ) ) {
 		update_option( 'centers_last_build', array( 'time' => time(), 'ok' => false, 'message' => 'Build settings are missing from wp-config.php.' ) );
 		return false;
@@ -449,7 +471,7 @@ function centers_trigger_build() {
 add_action(
 	'admin_bar_menu',
 	function ( $bar ) {
-		if ( ! current_user_can( 'edit_others_posts' ) ) {
+		if ( centers_local_multisite() || ! current_user_can( 'edit_others_posts' ) ) {
 			return;
 		}
 		$bar->add_node(
@@ -480,7 +502,7 @@ add_action(
 	'admin_notices',
 	function () {
 		$last = get_option( 'centers_last_build' );
-		if ( $last && ! $last['ok'] && current_user_can( 'edit_others_posts' ) ) {
+		if ( ! centers_local_multisite() && $last && ! $last['ok'] && current_user_can( 'edit_others_posts' ) ) {
 			printf( '<div class="notice notice-error"><p>The live sites didn’t update: %s</p></div>', esc_html( $last['message'] ) );
 		}
 	}

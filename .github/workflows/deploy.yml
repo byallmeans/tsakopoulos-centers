@@ -38,7 +38,12 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
       - run: npm ci
-      - run: npm run build
+      - name: Build center
+        run: |
+          if [ -n "$WP_URL" ]; then
+            export WP_URL="${WP_URL%/}/$CENTER"
+          fi
+          npm run build
 
       # Pull requests: upload a preview version and post its link, without touching the live site.
       - name: Preview

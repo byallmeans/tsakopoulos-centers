@@ -23,6 +23,10 @@ add_action(
 			'Editing the center sites',
 			function () {
 				echo '<p>Edit <a href="' . esc_url( admin_url( 'edit.php?post_type=tenant' ) ) . '">Tenants</a>, <a href="' . esc_url( admin_url( 'edit.php?post_type=center' ) ) . '">Centers</a> and <a href="' . esc_url( admin_url( 'edit.php?post_type=center_page' ) ) . '">Center pages</a>.</p>';
+				if ( is_multisite() && 'local' === wp_get_environment_type() ) {
+					echo '<p>This is a local environment. Changes do not update a live site; restart the development server or rebuild the preview to see them.</p>';
+					return;
+				}
 				echo '<p>Published changes appear on the live sites about two to three minutes after you save.</p>';
 				$last = get_option( 'centers_last_build' );
 				if ( $last ) {

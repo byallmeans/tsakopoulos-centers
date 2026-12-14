@@ -1,11 +1,12 @@
 ---
 import type { Tenant } from '../lib/site';
-interface Props { tenants: Tenant[]; filterable?: boolean }
-const { tenants, filterable = false } = Astro.props;
+import { greenhavenMapId } from '../lib/property-map/greenhaven';
+interface Props { tenants: Tenant[]; filterable?: boolean; mapEnabled?: boolean }
+const { tenants, filterable = false, mapEnabled = false } = Astro.props;
 ---
 <ol class="tenants" data-tenant-list={filterable ? '' : undefined}>
   {tenants.map((t) => (
-    <li data-category={t.category} data-name={t.name.toLowerCase()}>
+    <li data-category={t.category} data-name={t.name.toLowerCase()} data-map-id={mapEnabled ? greenhavenMapId(t) : undefined}>
       <a href={t.path}>
         <span class="tenants__num" aria-hidden="true">{t.number ?? '·'}</span>
         <span class="tenants__name">{t.name}</span>

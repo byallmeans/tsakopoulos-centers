@@ -36,7 +36,7 @@ const schema = graph(
 
     <div class="finder__grid">
       <div>
-        <TenantList tenants={site.tenants} filterable />
+        <TenantList tenants={site.tenants} filterable mapEnabled={site.center.slug === 'greenhaven'} />
         <p class="finder__empty" data-empty hidden>No stores match. Try another name or category.</p>
         <p class="finder__count visually-hidden" aria-live="polite" data-count></p>
       </div>

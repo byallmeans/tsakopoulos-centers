@@ -1,0 +1,15 @@
+{
+  "core": null,
+  "phpVersion": "8.3",
+  "port": 8890,
+  "testsEnvironment": false,
+  "multisite": true,
+  "plugins": ["../plugins/centers-content"],
+  "themes": ["../themes/centers-headless"],
+  "mappings": {
+    "wp-content/centers-seed": "../seed"
+  },
+  "config": {
+    "WP_DEBUG": true
+  }
+}
