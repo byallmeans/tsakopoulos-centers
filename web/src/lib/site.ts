@@ -130,7 +130,7 @@ export function streetLine(site: Site, t?: Tenant): string {
 
 export function cityLine(site: Site): string {
   const a = site.center.address;
-  return `${a.city}, ${a.region} ${a.postal}`;
+  return [a.city, [a.region, a.postal].filter(Boolean).join(' ')].filter(Boolean).join(', ');
 }
 
 export function directionsUrl(site: Site, t?: Tenant): string {

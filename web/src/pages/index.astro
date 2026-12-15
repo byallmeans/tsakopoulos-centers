@@ -14,8 +14,9 @@ const hero = centerAsset('hero');
 const visit = centerAsset('visit');
 const featured = site.tenants.filter((t) => t.featured);
 const og = hero ? await getImage({ src: hero, width: 1200, format: 'jpeg' }) : undefined;
-const title = `${c.name} | Shopping Center on Florin Road in ${c.address.city}`;
-const description = c.intro ?? `${c.name} at ${c.address.street}, ${cityLine(site)}.`;
+const title = `${c.name} | Shopping Center${c.address.city ? ` in ${c.address.city}` : ''}`;
+const description = c.intro ?? `Explore ${c.name}.`;
+const hasAddress = Boolean(c.address.street || cityLine(site));
 ---
 <Base site={site} title={title} description={description} image={og?.src} schema={graph(centerSchema(site, Astro.site!))}>
   <section class="hero">
@@ -36,18 +37,18 @@ const description = c.intro ?? `${c.name} at ${c.address.street}, ${cityLine(sit
     <div class="wrap visit__grid">
       <div class="visit__text">
         <h2 id="visit-title">Plan your visit</h2>
-        <address>{c.address.street}<br />{cityLine(site)}</address>
+        {hasAddress && <address>{c.address.street}{c.address.street && cityLine(site) && <br />}{cityLine(site)}</address>}
         <p>
           {c.hours && groupHours(c.hours).map((h) => <>{formatHoursSummary(h)}<br /></>)}
           {c.hoursNote}
         </p>
-        <a class="button button--primary" href={directionsUrl(site)}>Get directions <Icon name="arrow" /></a>
+        {hasAddress && <a class="button button--primary" href={directionsUrl(site)}>Get directions <Icon name="arrow" /></a>}
       </div>
       {visit && <Image class="visit__photo" src={visit} alt={`${c.name} storefronts and parking`} widths={[480, 800, 1200]} sizes="(min-width: 60rem) 55vw, 100vw" />}
     </div>
   </section>
 
-  <section class="browse section" aria-labelledby="browse-title">
+  {site.categories.length > 0 && <section class="browse section" aria-labelledby="browse-title">
     <div class="wrap">
       <h2 id="browse-title">What's here</h2>
       <ul>
@@ -56,7 +57,7 @@ const description = c.intro ?? `${c.name} at ${c.address.street}, ${cityLine(sit
         ))}
       </ul>
     </div>
-  </section>
+  </section>}
 </Base>
 
 <script>

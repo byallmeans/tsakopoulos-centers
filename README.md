@@ -13,7 +13,7 @@ wordpress/
   seed/                      sample content and local network setup
   multisite/                 local WordPress Multisite configuration
 web/                         Astro front end, shared by every center
-  sites/greenhaven/          colors, public URL, hero photos, Cloudflare config
+  sites/<center>/           center-specific colors, public URL and assets
   src/pages/                 Home, Directory, category pages, tenant pages, Visit/About/Leasing
 .github/workflows/deploy.yml build and deploy on push, publish, or pull request (preview)
 ```
@@ -40,7 +40,7 @@ cp .env.example .env   # set WP_URL=http://localhost:8890/greenhaven
 npm run dev
 ```
 
-The local network also creates dashboards at `/carmichael/wp-admin/` and `/sunrise-cirby/wp-admin/`. Greenhaven sample content is loaded only when that site is first created; starting WordPress again does not overwrite edits. The other two dashboards start empty. `npm run wp:stop` stops the network. Local WordPress edits do not publish live sites; restart the Astro dev server to refresh its cached content.
+The local network also creates dashboards at `/carmichael/wp-admin/` and `/sunrise-cirby/wp-admin/`. Each newly created subsite receives its own starter content; starting WordPress again does not overwrite edits. Carmichael and Sunrise & Cirby have placeholder center details and Visit, About, and Leasing pages. `npm run wp:stop` stops the network. Local WordPress edits do not publish live sites; restart the Astro dev server to refresh its cached content.
 
 The network's required main site is an administrative hub and is hidden from the center switcher. Network administrators can still access it through Network Admin.
 
@@ -106,12 +106,12 @@ The build reads everything in one request: `GET /wp-json/centers/v1/site/{center
 
 Editors also get an **Update live sites** button in the WordPress toolbar. If a build trigger fails, WordPress shows the reason at the top of the admin.
 
-## Adding Carmichael Village or Sunrise & Cirby
+## Preparing Carmichael Village or Sunrise & Cirby
 
-1. Copy `web/sites/greenhaven` to `web/sites/<slug>` and change the colors, URL, Worker name and hero photos.
-2. Add its Center entry, tenants and pages in the corresponding WordPress subsite (or a `wordpress/seed/<slug>.json` file for front-end-only work).
-3. Add `<slug>` to the `center` list in `.github/workflows/deploy.yml`, and add `build (<slug>)` to the required checks in the `main` ruleset (Settings → Rules → Rulesets).
-4. Build locally with `CENTER=<slug> npm run dev`.
+1. Replace the placeholder URL and colors in `web/sites/<slug>/site.config.mjs`, and add center-specific photos.
+2. Complete its Center entry, tenants and starter pages in its WordPress subsite (or edit `wordpress/seed/<slug>.json` for front-end-only work). Existing local subsites can receive missing starter entries without overwriting edits: from `wordpress/multisite`, run `../../node_modules/.bin/wp-env run cli wp eval-file wp-content/centers-seed/seed.php <slug> missing-only --url=http://localhost:8890/<slug>`.
+3. When ready to deploy, add its Worker configuration, add `<slug>` to the `center` list in `.github/workflows/deploy.yml`, and add `build (<slug>)` to the required checks in the `main` ruleset (Settings → Rules → Rulesets).
+4. Preview the sample pages locally with `WP_URL= CENTER=<slug> npm run dev` from `web/`.
 
 ## Placeholders to replace before launch
 
