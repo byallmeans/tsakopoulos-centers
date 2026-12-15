@@ -12,10 +12,20 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 $only  = $args[0] ?? null;
+$missing_only = in_array( 'missing-only', $args ?? array(), true );
 $files = glob( __DIR__ . '/*.json' );
 
+if ( ! function_exists( 'centers_seed_upsert' ) ) {
 function centers_seed_upsert( $type, $slug, $title, $content, $meta, $menu_order = 0 ) {
+	global $missing_only;
 	$existing = get_posts( array( 'post_type' => $type, 'name' => $slug, 'numberposts' => 1, 'post_status' => 'any' ) );
+	if ( ! $existing && $missing_only && 'center_page' === $type && ! empty( $meta['center'] ) ) {
+		$unprefixed = preg_replace( '/^' . preg_quote( $meta['center'], '/' ) . '-/', '', $slug );
+		$existing = get_posts( array( 'post_type' => $type, 'name' => $unprefixed, 'numberposts' => 1, 'post_status' => 'any' ) );
+	}
+	if ( $existing && $missing_only ) {
+		return $existing[0]->ID;
+	}
 	$postarr  = array(
 		'post_type'    => $type,
 		'post_name'    => $slug,
@@ -44,6 +54,7 @@ function centers_seed_hours( $hours ) {
 		$meta[ "hours_$d" ] = $hours[ $d ] ?? '';
 	}
 	return $meta;
+}
 }
 
 foreach ( $files as $file ) {

@@ -1,0 +1,48 @@
+{
+  "center": {
+    "slug": "carmichael",
+    "name": "Carmichael Village",
+    "headline": "Carmichael Village",
+    "intro": null,
+    "address": {
+      "street": null,
+      "city": null,
+      "region": null,
+      "postal": null
+    },
+    "neighborhood": null,
+    "phone": null,
+    "geo": null,
+    "hours": null,
+    "hoursNote": null,
+    "leasingUrl": null,
+    "siteUrl": null,
+    "heroVideoUrl": null,
+    "heroImage": null
+  },
+  "categories": [],
+  "tenants": [],
+  "pages": [
+    {
+      "slug": "visit",
+      "title": "Visit Carmichael Village",
+      "seoTitle": null,
+      "seoDescription": null,
+      "html": "<p>Information about Carmichael Village is coming soon.</p>"
+    },
+    {
+      "slug": "about",
+      "title": "About Carmichael Village",
+      "seoTitle": null,
+      "seoDescription": null,
+      "html": "<p>Information about Carmichael Village is coming soon.</p>"
+    },
+    {
+      "slug": "leasing",
+      "title": "Leasing at Carmichael Village",
+      "seoTitle": null,
+      "seoDescription": null,
+      "html": "<p>Information about Carmichael Village is coming soon.</p>"
+    }
+  ]
+}

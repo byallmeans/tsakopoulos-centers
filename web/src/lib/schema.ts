@@ -10,10 +10,10 @@ function postalAddress(site: Site, t?: Tenant) {
   const a = site.center.address;
   return {
     '@type': 'PostalAddress',
-    streetAddress: streetLine(site, t),
-    addressLocality: a.city,
-    addressRegion: a.region,
-    postalCode: a.postal,
+    streetAddress: streetLine(site, t) || undefined,
+    addressLocality: a.city ?? undefined,
+    addressRegion: a.region ?? undefined,
+    postalCode: a.postal ?? undefined,
     addressCountry: 'US',
   };
 }

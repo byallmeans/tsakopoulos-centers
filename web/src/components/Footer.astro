@@ -27,9 +27,7 @@ const year = new Date().getFullYear();
 
     <div>
       <h2>Visit {c.name}</h2>
-      <address>
-        {c.address.street}<br />{cityLine(site)}
-      </address>
+      {(c.address.street || cityLine(site)) && <address>{c.address.street}{c.address.street && cityLine(site) && <br />}{cityLine(site)}</address>}
       <p class="footer__hours">
         {hours.map((h) => <>{h.days} {formatRange(h.value, true)}<br /></>)}
         {c.hoursNote}

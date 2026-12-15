@@ -11,7 +11,7 @@ const site = await getSite();
 const c = site.center;
 const hero = centerAsset('hero-directory') ?? centerAsset('hero');
 const title = `Stores & Restaurants at ${c.name} | Directory`;
-const description = `All ${site.tenants.length} stores, restaurants and services at ${c.name}, ${c.address.street} in ${c.address.city}: ${site.tenants.slice(0, 5).map((t) => t.name).join(', ')} and more.`;
+const description = site.tenants.length ? `Explore the stores, restaurants and services at ${c.name}: ${site.tenants.slice(0, 5).map((t) => t.name).join(', ')}.` : `Explore the directory at ${c.name}.`;
 const schema = graph(
   breadcrumbs(Astro.site!, [{ name: 'Home', path: '/' }, { name: 'Directory', path: '/directory/' }]),
   itemList(Astro.site!, site.tenants),
@@ -37,17 +37,17 @@ const schema = graph(
     <div class="finder__grid">
       <div>
         <TenantList tenants={site.tenants} filterable mapEnabled={site.center.slug === 'greenhaven'} />
-        <p class="finder__empty" data-empty hidden>No stores match. Try another name or category.</p>
+        <p class="finder__empty" data-empty hidden={site.tenants.length > 0}>{site.tenants.length ? 'No stores match. Try another name or category.' : 'Directory information is coming soon.'}</p>
         <p class="finder__count visually-hidden" aria-live="polite" data-count></p>
       </div>
       <div class="finder__map"><MapSlot /></div>
     </div>
   </section>
 
-  <nav class="wrap categories" aria-label="Browse by category">
+  {site.categories.length > 0 && <nav class="wrap categories" aria-label="Browse by category">
     <h2>Browse by category</h2>
     <ul>{site.categories.map((cat) => <li><a href={cat.path}>{cat.name}</a></li>)}</ul>
-  </nav>
+  </nav>}
 </Base>
 
 <script>

@@ -737,12 +737,6 @@ add_action(
 		if ( ! isset( $submenu[ $parent ] ) ) {
 			return;
 		}
-		foreach ( $submenu[ $parent ] as &$item ) {
-			if ( $parent === $item[2] ) {
-				$item[0] = 'All Pages';
-			}
-		}
-		unset( $item );
 		$pages = get_posts( array(
 			'post_type'   => 'center_page',
 			'post_status' => array( 'publish', 'future', 'draft', 'pending', 'private' ),
@@ -757,6 +751,7 @@ add_action(
 				add_submenu_page( $parent, $title, esc_html( $title ), 'edit_posts', 'post.php?post=' . $page->ID . '&action=edit', '', $position++ );
 			}
 		}
+		remove_submenu_page( $parent, $parent );
 	},
 	20
 );
