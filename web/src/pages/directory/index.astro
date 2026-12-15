@@ -40,7 +40,7 @@ const schema = graph(
         <p class="finder__empty" data-empty hidden>No stores match. Try another name or category.</p>
         <p class="finder__count visually-hidden" aria-live="polite" data-count></p>
       </div>
-      <MapSlot />
+      <div class="finder__map"><MapSlot /></div>
     </div>
   </section>
 
@@ -105,7 +105,9 @@ const schema = graph(
   }
   .finder__filters button:hover { background: var(--white); }
   .finder__filters button[aria-pressed='true'] { background: var(--brand); color: var(--white); }
-  .finder__grid { display: grid; grid-template-columns: minmax(15rem, 0.32fr) 1fr; gap: 2rem; align-items: start; margin-top: 2rem; }
+  .finder__grid { display: grid; grid-template-columns: minmax(16rem, 0.22fr) 1fr; gap: 0.5rem; align-items: stretch; margin-top: 2rem; border: 1px solid var(--line); border-radius: 1rem; }
+  .finder__grid > div:first-child { overflow: hidden; border-right: 1px solid var(--line); border-top-left-radius: 1rem; border-bottom-left-radius: 1rem; }
+  .finder__map { align-self: center; min-width: 0; padding: 1rem 1rem 1rem 0; overflow: hidden; }
   .finder__empty { padding: 1rem; }
 
   .categories { padding-bottom: 5rem; }
@@ -114,5 +116,7 @@ const schema = graph(
 
   @media (max-width: 48rem) {
     .finder__grid { grid-template-columns: 1fr; }
+    .finder__grid > div:first-child { border-right: 0; border-bottom: 1px solid var(--line); border-top-right-radius: 1rem; border-bottom-left-radius: 0; }
+    .finder__map { padding: 0 1rem 1rem; }
   }
 </style>
