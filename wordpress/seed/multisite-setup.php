@@ -45,6 +45,10 @@ foreach ( $centers as $slug => $name ) {
             // Seed only a newly created site. Never reseed an existing site on startup.
             $args = array( 'greenhaven' );
             include __DIR__ . '/seed.php';
+            $user_id = get_current_user_id();
+            if ( $user_id && (int) get_user_meta( $user_id, 'primary_blog', true ) === (int) get_main_site_id() ) {
+                update_user_meta( $user_id, 'primary_blog', $id );
+            }
         }
     }
     restore_current_blog();

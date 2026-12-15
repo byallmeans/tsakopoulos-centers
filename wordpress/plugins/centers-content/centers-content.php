@@ -26,6 +26,33 @@ function centers_local_multisite() {
 	return is_multisite() && 'local' === wp_get_environment_type();
 }
 
+/** The network's main site is an admin hub when it is not assigned to a center. */
+function centers_has_network_hub() {
+	return is_multisite() && ! get_blog_option( get_main_site_id(), 'centers_center_slug' );
+}
+
+add_action(
+	'admin_bar_menu',
+	function ( $bar ) {
+		if ( centers_has_network_hub() ) {
+			$bar->remove_node( 'blog-' . get_main_site_id() );
+		}
+	},
+	999
+);
+
+// Limit the My Sites screen to center dashboards; Network Admin stays accessible.
+add_filter(
+	'get_blogs_of_user',
+	function ( $blogs ) {
+		global $pagenow;
+		if ( is_admin() && 'my-sites.php' === $pagenow && centers_has_network_hub() && count( $blogs ) > 1 ) {
+			unset( $blogs[ get_main_site_id() ] );
+		}
+		return $blogs;
+	}
+);
+
 /**
  * Field definitions per post type. Each field is stored as post meta and shown in a meta box.
  * type: text | url | textarea | number | center | hours

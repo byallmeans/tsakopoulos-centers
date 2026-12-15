@@ -42,6 +42,8 @@ npm run dev
 
 The local network also creates dashboards at `/carmichael/wp-admin/` and `/sunrise-cirby/wp-admin/`. Greenhaven sample content is loaded only when that site is first created; starting WordPress again does not overwrite edits. The other two dashboards start empty. `npm run wp:stop` stops the network. Local WordPress edits do not publish live sites; restart the Astro dev server to refresh its cached content.
 
+The network's required main site is an administrative hub and is hidden from the center switcher. Network administrators can still access it through Network Admin.
+
 ## Working with another developer
 
 - Share this repository. Code moves through git; content lives in WordPress.
