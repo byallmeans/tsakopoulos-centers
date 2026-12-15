@@ -55,7 +55,7 @@ add_filter(
 
 /**
  * Field definitions per post type. Each field is stored as post meta and shown in a meta box.
- * type: text | url | textarea | number | center | hours
+ * type: text | url | textarea | number | center | hours | map_id
  */
 function centers_fields() {
 	$hours = array( 'hours' => array( 'label' => 'Hours', 'type' => 'hours' ) );
@@ -83,7 +83,7 @@ function centers_fields() {
 			array(
 				'center'        => array( 'label' => 'Center', 'type' => 'center' ),
 				'number'        => array( 'label' => 'Directory number', 'type' => 'number', 'help' => 'The number shown on the site plan' ),
-				'map_id'        => array( 'label' => 'Map shape ID', 'type' => 'text', 'help' => 'ID of this tenant’s shape in the interactive map' ),
+				'map_id'        => array( 'label' => 'Map shape ID', 'type' => 'map_id', 'help' => 'ID of this tenant’s shape in the interactive map' ),
 				'suite'         => array( 'label' => 'Suite', 'type' => 'text' ),
 				'street'        => array( 'label' => 'Street address', 'type' => 'text', 'help' => 'Leave empty to use the center’s address' ),
 				'phone'         => array( 'label' => 'Phone', 'type' => 'text' ),
@@ -199,11 +199,24 @@ add_filter( 'use_block_editor_for_post_type', fn( $use, $type ) => in_array( $ty
 function centers_render_meta_box( $post ) {
 	wp_nonce_field( 'centers_save', 'centers_nonce' );
 	$fields = centers_fields()[ $post->post_type ];
+	$invalid_hours = get_transient( centers_hours_error_key( $post->ID ) );
+	$invalid_hours = is_array( $invalid_hours ) ? $invalid_hours : array();
+	$map_error = get_transient( centers_map_error_key( $post->ID ) );
 	echo '<table class="form-table" role="presentation"><tbody>';
 	foreach ( $fields as $key => $field ) {
 		echo '<tr><th scope="row"><label for="centers_' . esc_attr( $key ) . '">' . esc_html( $field['label'] ) . '</label></th><td>';
 		$value = get_post_meta( $post->ID, $key, true );
 		switch ( $field['type'] ) {
+			case 'map_id':
+				printf(
+					'<input class="regular-text" type="text" id="centers_map_id" name="centers[map_id]" value="%s"%s>',
+					esc_attr( is_array( $map_error ) ? $map_error['value'] : $value ),
+					is_array( $map_error ) ? ' aria-invalid="true" aria-describedby="centers_map_error"' : ''
+				);
+				if ( is_array( $map_error ) ) {
+					printf( '<p id="centers_map_error">This location is already assigned to %s. Choose another location or update that tenant first.</p>', esc_html( $map_error['tenant'] ) );
+				}
+				break;
 			case 'textarea':
 				printf( '<textarea class="large-text" rows="3" id="centers_%1$s" name="centers[%1$s]">%2$s</textarea>', esc_attr( $key ), esc_textarea( $value ) );
 				break;
@@ -216,13 +229,17 @@ function centers_render_meta_box( $post ) {
 				echo '</select>';
 				break;
 			case 'hours':
-				echo '<p class="description">24-hour times like <code>09:00-20:00</code>. Type <code>closed</code> for closed days. Leave all empty if unknown.</p>';
+				echo '<p class="description">24-hour times like <code>09:00-20:00</code>. Type <code>closed</code> for closed days. Leave a day empty if its hours are unknown.</p>';
 				foreach ( CENTERS_DAYS as $d => $label ) {
+					$invalid = array_key_exists( $d, $invalid_hours );
+					$day_value = $invalid ? $invalid_hours[ $d ] : get_post_meta( $post->ID, "hours_$d", true );
 					printf(
-						'<p><label style="display:inline-block;width:7em">%1$s</label><input type="text" name="centers[hours_%2$s]" value="%3$s" placeholder="09:00-20:00" style="width:10em"></p>',
+						'<p><label for="centers_hours_%2$s" style="display:inline-block;width:7em">%1$s</label><input id="centers_hours_%2$s" type="text" name="centers[hours_%2$s]" value="%3$s" placeholder="09:00-20:00" style="width:10em"%4$s>%5$s</p>',
 						esc_html( $label ),
 						esc_attr( $d ),
-						esc_attr( get_post_meta( $post->ID, "hours_$d", true ) )
+						esc_attr( $day_value ),
+						$invalid ? ' aria-invalid="true" aria-describedby="centers_hours_error_' . esc_attr( $d ) . '"' : '',
+						$invalid ? ' <span id="centers_hours_error_' . esc_attr( $d ) . '">Use 24-hour times like 09:00-20:00, or closed.</span>' : ''
 					);
 				}
 				break;
@@ -242,6 +259,63 @@ function centers_render_meta_box( $post ) {
 	echo '</tbody></table>';
 }
 
+function centers_hours_error_key( $post_id ) {
+	return 'centers_hours_errors_' . get_current_user_id() . '_' . $post_id;
+}
+
+function centers_map_error_key( $post_id ) {
+	return 'centers_map_error_' . get_current_user_id() . '_' . $post_id;
+}
+
+/** Resolve the same legacy map IDs used by the Greenhaven site. */
+function centers_greenhaven_map_id( $post, $value ) {
+	$value = trim( (string) $value );
+	if ( '' !== $value ) {
+		return $value;
+	}
+	static $defaults = null;
+	if ( null === $defaults ) {
+		$defaults = json_decode( file_get_contents( __DIR__ . '/greenhaven-map-ids.json' ), true ) ?: array();
+	}
+	$slug = preg_replace( '/-greenhaven$/', '', $post->post_name );
+	return $defaults[ $slug ] ?? '';
+}
+
+function centers_map_conflict( $post, $value ) {
+	if ( 'tenant' !== $post->post_type || 'greenhaven' !== get_option( 'centers_center_slug' ) ) {
+		return null;
+	}
+	$id = centers_greenhaven_map_id( $post, $value );
+	if ( '' === $id ) {
+		return null;
+	}
+	$others = get_posts( array(
+		'post_type' => 'tenant',
+		'post_status' => array( 'publish', 'future', 'draft', 'pending', 'private' ),
+		'numberposts' => -1,
+		'post__not_in' => array( $post->ID ),
+	) );
+	foreach ( $others as $other ) {
+		if ( $id === centers_greenhaven_map_id( $other, get_post_meta( $other->ID, 'map_id', true ) ) ) {
+			return $other;
+		}
+	}
+	return null;
+}
+
+add_action(
+	'admin_notices',
+	function () {
+		$post_id = isset( $_GET['post'] ) ? absint( $_GET['post'] ) : 0;
+		if ( $post_id && current_user_can( 'edit_post', $post_id ) && get_transient( centers_hours_error_key( $post_id ) ) ) {
+			echo '<div class="notice notice-error"><p>Some hours were not saved. Correct the highlighted days in Details and update again; their previous saved hours have been kept.</p></div>';
+		}
+		if ( $post_id && current_user_can( 'edit_post', $post_id ) && get_transient( centers_map_error_key( $post_id ) ) ) {
+			echo '<div class="notice notice-error"><p>The map location was not saved because it is already assigned to another tenant. Correct the Map shape ID in Details and update again.</p></div>';
+		}
+	}
+);
+
 add_action( 'save_post', 'centers_save_meta', 10, 2 );
 function centers_save_meta( $post_id, $post ) {
 	if ( ! isset( $_POST['centers_nonce'] ) || ! wp_verify_nonce( sanitize_key( $_POST['centers_nonce'] ), 'centers_save' ) ) {
@@ -254,6 +328,8 @@ function centers_save_meta( $post_id, $post ) {
 		return;
 	}
 	$input = isset( $_POST['centers'] ) ? wp_unslash( (array) $_POST['centers'] ) : array();
+	$invalid_hours = array();
+	$map_error = null;
 	foreach ( centers_fields()[ $post->post_type ] as $key => $field ) {
 		$keys = 'hours' === $field['type'] ? array_map( fn( $d ) => "hours_$d", array_keys( CENTERS_DAYS ) ) : array( $key );
 		foreach ( $keys as $meta_key ) {
@@ -264,8 +340,26 @@ function centers_save_meta( $post_id, $post ) {
 				'hours'    => centers_clean_hours( $raw ),
 				default    => sanitize_text_field( $raw ),
 			};
+			if ( 'map_id' === $field['type'] && ( $conflict = centers_map_conflict( $post, $val ) ) ) {
+				$map_error = array( 'value' => $val, 'tenant' => $conflict->post_title );
+				continue;
+			}
+			if ( 'hours' === $field['type'] && '' !== trim( (string) $raw ) && '' === $val ) {
+				$invalid_hours[ substr( $meta_key, 6 ) ] = sanitize_text_field( $raw );
+				continue;
+			}
 			update_post_meta( $post_id, $meta_key, $val );
 		}
+	}
+	if ( $map_error ) {
+		set_transient( centers_map_error_key( $post_id ), $map_error, HOUR_IN_SECONDS );
+	} else {
+		delete_transient( centers_map_error_key( $post_id ) );
+	}
+	if ( $invalid_hours ) {
+		set_transient( centers_hours_error_key( $post_id ), $invalid_hours, HOUR_IN_SECONDS );
+	} else {
+		delete_transient( centers_hours_error_key( $post_id ) );
 	}
 	if ( is_multisite() && in_array( $post->post_type, array( 'tenant', 'center_page' ), true ) ) {
 		$center = get_option( 'centers_center_slug' );
@@ -282,6 +376,9 @@ function centers_clean_hours( $raw ) {
 		return 'closed';
 	}
 	if ( preg_match( '/^(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})$/', $raw, $m ) ) {
+		if ( (int) $m[1] > 23 || (int) $m[2] > 59 || (int) $m[3] > 24 || (int) $m[4] > 59 || ( 24 === (int) $m[3] && 0 !== (int) $m[4] ) ) {
+			return '';
+		}
 		return sprintf( '%02d:%s-%02d:%s', $m[1], $m[2], $m[3], $m[4] );
 	}
 	return '';
