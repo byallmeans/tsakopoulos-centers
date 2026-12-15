@@ -24,6 +24,7 @@ const selectedId = selectedShape && !unavailable.has(selectedShape.slug) ? green
 {initial ? (
   <div class:list={['property-map', { 'property-map--compact': compact }]} data-property-map data-map={JSON.stringify(map)} data-links={JSON.stringify(links)} data-selected={selectedId}>
     <svg class="property-map__svg" viewBox={`0 0 ${initial.width} ${initial.height}`} role="group" aria-label="Greenhaven Plaza map" set:html={initial.svg} />
+    <span class="property-map__popover" data-map-popover hidden></span>
     <span class="visually-hidden" aria-live="polite" data-map-status></span>
     {selectedShape && unavailable.has(selectedShape.slug) && <p class="property-map__message">Location on the map is unavailable.</p>}
     {!selected && unavailable.size > 0 && <p class="property-map__message">Some store locations are unavailable on the map.</p>}
@@ -37,22 +38,34 @@ const selectedId = selectedShape && !unavailable.has(selectedShape.slug) ? green
   document.querySelectorAll<HTMLElement>('[data-property-map]').forEach(root => {
     const svg = root.querySelector<SVGSVGElement>('svg')!;
     const status = root.querySelector<HTMLElement>('[data-map-status]')!;
+    const popover = root.querySelector<HTMLElement>('[data-map-popover]')!;
     const map = JSON.parse(root.dataset.map!);
     const links: Record<string, {name: string; path: string}> = JSON.parse(root.dataset.links!);
     const selected = root.dataset.selected;
     let active = selected;
     let width = 0;
+    let markers: { id: string; x: number; y: number }[] = [];
     function paint(id?: string) {
       active = id && links[id] ? id : selected;
       svg.querySelectorAll<SVGElement>('[data-roof]').forEach(el => el.setAttribute('fill', el.dataset.roof === active ? 'var(--gh-sage)' : 'var(--gh-roof)'));
       svg.querySelectorAll<SVGElement>('[data-marker]').forEach(el => el.classList.toggle('is-active', el.dataset.marker === active));
       status.textContent = active && links[active] ? `${links[active].name} highlighted on the map.` : '';
+      const marker = id && links[id] ? markers.find(marker => marker.id === id) : undefined;
+      popover.hidden = !marker;
+      if (marker && id) {
+        popover.textContent = links[id].name;
+        popover.style.left = `${marker.x}px`;
+        popover.style.top = `${marker.y}px`;
+        const halfWidth = popover.offsetWidth / 2;
+        popover.style.left = `${Math.max(halfWidth, Math.min(width - halfWidth, marker.x))}px`;
+      }
     }
     function draw() {
       const nextWidth = Math.round(root.clientWidth);
       if (nextWidth < 40 || nextWidth === width) return;
       width = nextWidth;
       const result = renderMap(map, width);
+      markers = result.markers;
       svg.setAttribute('viewBox', `0 0 ${result.width} ${result.height}`);
       svg.innerHTML = result.svg;
       svg.querySelectorAll<SVGElement>('.shop-building[data-shop]').forEach(el => {
@@ -65,7 +78,7 @@ const selectedId = selectedShape && !unavailable.has(selectedShape.slug) ? green
       paint(active);
     }
     const findId = (target: EventTarget | null) => (target as Element | null)?.closest?.<HTMLElement>('[data-shop]')?.dataset.shop;
-    svg.addEventListener('pointerover', e => { const id = findId(e.target); if (id && links[id]) paint(id); });
+    svg.addEventListener('pointerover', e => paint(findId(e.target)));
     svg.addEventListener('pointerleave', () => paint());
     svg.addEventListener('focusin', e => paint(findId(e.target)));
     svg.addEventListener('focusout', () => paint());
@@ -86,8 +99,10 @@ const selectedId = selectedShape && !unavailable.has(selectedShape.slug) ? green
 </script>
 
 <style>
-  .property-map { --gh-roof: #fffdf7; --gh-wall: #ad8963; --gh-wall-light: #e5ca9d; --gh-fascia: #b8d45d; --gh-edge: #1d3e32; --gh-window: #82a887; --gh-glass-frame: #1d3e32; --gh-sage: #b8d45d; --gh-roof-ink: #1d3e32; --gh-ground: #67706a; --gh-road: #b8bdb9; --gh-walk: #dcd5c1; --gh-mark: #f7f5e8; --gh-landscape: #83a94c; min-width: 0; border: 1px solid var(--line); border-radius: 1rem; overflow: hidden; background: var(--white); }
+  .property-map { --gh-roof: #fffdf7; --gh-wall: #ad8963; --gh-wall-light: #e5ca9d; --gh-fascia: #b8d45d; --gh-edge: #1d3e32; --gh-window: #82a887; --gh-glass-frame: #1d3e32; --gh-sage: #b8d45d; --gh-roof-ink: #1d3e32; --gh-ground: #67706a; --gh-road: #b8bdb9; --gh-walk: #dcd5c1; --gh-mark: #f7f5e8; --gh-landscape: #83a94c; position: relative; min-width: 0; }
   .property-map__svg { display: block; width: 100%; height: auto; }
+  .property-map__popover { position: absolute; z-index: 1; transform: translate(-50%, calc(-100% - 12px)); max-width: min(15rem, 100%); padding: 0.45rem 0.7rem; border-radius: 0.4rem; background: var(--brand); color: var(--white); font-size: 0.875rem; font-weight: 600; line-height: 1.2; text-align: center; pointer-events: none; box-shadow: 0 2px 8px rgb(0 0 0 / 0.18); }
+  .property-map__popover[hidden] { display: none; }
   .property-map :global(.shop-building[role='link']), .property-map :global(.gh-marker) { cursor: pointer; }
   .property-map :global(.shop-building:focus-visible) { outline: none; filter: drop-shadow(0 0 3px #162e21); }
   .property-map :global(.gh-marker circle) { fill: #fffdf7; stroke: #1d3e32; stroke-width: 1.5; }

@@ -1,0 +1,28 @@
+.centers-map-picker {
+  max-width: 900px;
+  --gh-ink: #1d3e32;
+  --gh-roof: #fffdf7;
+  --gh-wall: #ad8963;
+  --gh-wall-light: #e5ca9d;
+  --gh-fascia: #b8d45d;
+  --gh-edge: #1d3e32;
+  --gh-window: #82a887;
+  --gh-glass-frame: #1d3e32;
+  --gh-roof-ink: #1d3e32;
+  --gh-ground: #67706a;
+  --gh-road: #b8bdb9;
+  --gh-walk: #dcd5c1;
+  --gh-mark: #f7f5e8;
+  --gh-landscape: #83a94c;
+}
+.centers-map-picker__plan { border: 1px solid #c3c4c7; background: #fff; overflow: hidden; }
+.centers-map-picker__plan svg { display: block; width: 100%; height: auto; }
+.centers-map-picker__plan svg > text { --gh-mark: #293b32; font-weight: 600; }
+.centers-map-picker .shop-building { cursor: pointer; }
+.centers-map-picker .shop-building.is-occupied [data-roof] { fill: #c7cec8; }
+.centers-map-picker .shop-building.is-selected [data-roof] { fill: #b8d45d; }
+.centers-map-picker .shop-building:hover [data-roof],
+.centers-map-picker .shop-building:focus-visible [data-roof] { stroke: #135e96; stroke-width: 3; }
+.centers-map-picker .shop-building:focus-visible { outline: none; }
+.centers-map-picker__status { min-height: 1.5em; font-weight: 600; }
+.centers-map-picker__error { color: #b32d2e; }

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { groupHours, formatRange, formatHoursSummary, openingHoursSpec } from '../src/lib/hours.ts';
 import { mapAssignments } from '../src/lib/property-map/assignments.ts';
+import { greenhavenMapId } from '../src/lib/property-map/greenhaven.ts';
 
 test('blank days remain unknown while explicit closed days stay closed', () => {
   const hours = { mon: '09:00-17:00', tue: 'closed' };
@@ -15,6 +16,11 @@ test('blank days remain unknown while explicit closed days stay closed', () => {
   assert.equal(formatHoursSummary(groups[1]), 'Closed tuesday');
   assert.equal(formatHoursSummary(groups[2]), 'Wednesday – Sunday: hours unavailable');
   assert.deepEqual(openingHoursSpec(hours).map(({ dayOfWeek }) => dayOfWeek), [['Monday']]);
+});
+
+test('clearing a location does not restore the legacy default', () => {
+  assert.equal(greenhavenMapId({ slug: 'ace-hardware', mapId: '__none__' }), undefined);
+  assert.equal(greenhavenMapId({ slug: 'ace-hardware', mapId: null }), '0');
 });
 
 test('conflicting map locations never link to either tenant', () => {

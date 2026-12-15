@@ -5,7 +5,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "test": "node ../scripts/build-map-picker.mjs --check && node --experimental-strip-types --test tests/*.test.mjs",
     "check": "astro check"
   },
   "dependencies": {

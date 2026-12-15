@@ -83,7 +83,7 @@ function centers_fields() {
 			array(
 				'center'        => array( 'label' => 'Center', 'type' => 'center' ),
 				'number'        => array( 'label' => 'Directory number', 'type' => 'number', 'help' => 'The number shown on the site plan' ),
-				'map_id'        => array( 'label' => 'Map shape ID', 'type' => 'map_id', 'help' => 'ID of this tenant’s shape in the interactive map' ),
+				'map_id'        => array( 'label' => 'Location on map', 'type' => 'map_id' ),
 				'suite'         => array( 'label' => 'Suite', 'type' => 'text' ),
 				'street'        => array( 'label' => 'Street address', 'type' => 'text', 'help' => 'Leave empty to use the center’s address' ),
 				'phone'         => array( 'label' => 'Phone', 'type' => 'text' ),
@@ -196,6 +196,19 @@ function centers_add_meta_boxes() {
 // The classic editor keeps the meta box and the content field on one simple screen.
 add_filter( 'use_block_editor_for_post_type', fn( $use, $type ) => in_array( $type, array( 'center', 'tenant', 'center_page' ), true ) ? false : $use, 10, 2 );
 
+add_action(
+	'admin_enqueue_scripts',
+	function ( $hook ) {
+		$screen = get_current_screen();
+		if ( ! in_array( $hook, array( 'post.php', 'post-new.php' ), true ) || ! $screen || 'tenant' !== $screen->post_type || 'greenhaven' !== get_option( 'centers_center_slug' ) ) {
+			return;
+		}
+		$asset_dir = __DIR__ . '/admin/';
+		wp_enqueue_script( 'centers-map-picker', plugins_url( 'admin/map-picker.js', __FILE__ ), array(), filemtime( $asset_dir . 'map-picker.js' ), true );
+		wp_enqueue_style( 'centers-map-picker', plugins_url( 'admin/map-picker.css', __FILE__ ), array(), filemtime( $asset_dir . 'map-picker.css' ) );
+	}
+);
+
 function centers_render_meta_box( $post ) {
 	wp_nonce_field( 'centers_save', 'centers_nonce' );
 	$fields = centers_fields()[ $post->post_type ];
@@ -204,18 +217,17 @@ function centers_render_meta_box( $post ) {
 	$map_error = get_transient( centers_map_error_key( $post->ID ) );
 	echo '<table class="form-table" role="presentation"><tbody>';
 	foreach ( $fields as $key => $field ) {
-		echo '<tr><th scope="row"><label for="centers_' . esc_attr( $key ) . '">' . esc_html( $field['label'] ) . '</label></th><td>';
+		echo '<tr><th scope="row">';
+		if ( 'map_id' === $field['type'] ) {
+			echo esc_html( $field['label'] );
+		} else {
+			echo '<label for="centers_' . esc_attr( $key ) . '">' . esc_html( $field['label'] ) . '</label>';
+		}
+		echo '</th><td>';
 		$value = get_post_meta( $post->ID, $key, true );
 		switch ( $field['type'] ) {
 			case 'map_id':
-				printf(
-					'<input class="regular-text" type="text" id="centers_map_id" name="centers[map_id]" value="%s"%s>',
-					esc_attr( is_array( $map_error ) ? $map_error['value'] : $value ),
-					is_array( $map_error ) ? ' aria-invalid="true" aria-describedby="centers_map_error"' : ''
-				);
-				if ( is_array( $map_error ) ) {
-					printf( '<p id="centers_map_error">This location is already assigned to %s. Choose another location or update that tenant first.</p>', esc_html( $map_error['tenant'] ) );
-				}
+				centers_render_map_picker( $post, $value, $map_error );
 				break;
 			case 'textarea':
 				printf( '<textarea class="large-text" rows="3" id="centers_%1$s" name="centers[%1$s]">%2$s</textarea>', esc_attr( $key ), esc_textarea( $value ) );
@@ -259,6 +271,50 @@ function centers_render_meta_box( $post ) {
 	echo '</tbody></table>';
 }
 
+/** Show the same Greenhaven site plan used on the public directory. */
+function centers_render_map_picker( $post, $value, $map_error ) {
+	if ( 'greenhaven' !== get_option( 'centers_center_slug' ) ) {
+		printf( '<input type="hidden" name="centers[map_id]" value="%s"><p>The map for this center is not available yet.</p>', esc_attr( $value ) );
+		return;
+	}
+	$asset_dir = __DIR__ . '/admin/';
+	$spaces = is_readable( $asset_dir . 'greenhaven-spaces.json' ) ? json_decode( file_get_contents( $asset_dir . 'greenhaven-spaces.json' ), true ) : null;
+	$svg = is_readable( $asset_dir . 'greenhaven-map.svg' ) ? file_get_contents( $asset_dir . 'greenhaven-map.svg' ) : false;
+	if ( ! is_array( $spaces ) || ! $svg ) {
+		printf( '<input type="hidden" name="centers[map_id]" value="%s"><p>The map is temporarily unavailable. The saved location has been kept.</p>', esc_attr( $value ) );
+		return;
+	}
+	$occupied = array();
+	$others = get_posts( array(
+		'post_type' => 'tenant',
+		'post_status' => array( 'publish', 'future', 'draft', 'pending', 'private' ),
+		'numberposts' => -1,
+		'post__not_in' => array( $post->ID ),
+	) );
+	foreach ( $others as $other ) {
+		$id = centers_greenhaven_map_id( $other, get_post_meta( $other->ID, 'map_id', true ) );
+		if ( '' !== $id ) {
+			$occupied[ $id ][] = $other->post_title;
+		}
+	}
+	foreach ( $spaces as &$space ) {
+		$space['occupants'] = $occupied[ $space['id'] ] ?? array();
+	}
+	unset( $space );
+	$selected = centers_greenhaven_map_id( $post, $value );
+	printf( '<div class="centers-map-picker" data-map-picker data-selected="%s" data-spaces="%s">', esc_attr( $selected ), esc_attr( wp_json_encode( $spaces ) ) );
+	printf( '<input type="hidden" id="centers_map_id" name="centers[map_id]" value="%s">', esc_attr( $value ) );
+	echo '<p>Choose the tenant’s space on the map. Select a space to see its suite and availability.</p>';
+	if ( is_array( $map_error ) ) {
+		printf( '<p class="centers-map-picker__error">That space is already assigned to %s. Choose another space or update that tenant first.</p>', esc_html( $map_error['tenant'] ) );
+	}
+	// This SVG is a bundled asset generated from the public site plan.
+	echo '<div class="centers-map-picker__plan">' . $svg . '</div>';
+	echo '<p class="centers-map-picker__status" data-map-message aria-live="polite">No location selected.</p>';
+	echo '<button type="button" class="button" data-map-clear>Clear location</button>';
+	echo '<noscript><p>JavaScript is required to select a location. The current location will be kept.</p></noscript></div>';
+}
+
 function centers_hours_error_key( $post_id ) {
 	return 'centers_hours_errors_' . get_current_user_id() . '_' . $post_id;
 }
@@ -270,6 +326,9 @@ function centers_map_error_key( $post_id ) {
 /** Resolve the same legacy map IDs used by the Greenhaven site. */
 function centers_greenhaven_map_id( $post, $value ) {
 	$value = trim( (string) $value );
+	if ( '__none__' === $value ) {
+		return '';
+	}
 	if ( '' !== $value ) {
 		return $value;
 	}
@@ -311,7 +370,7 @@ add_action(
 			echo '<div class="notice notice-error"><p>Some hours were not saved. Correct the highlighted days in Details and update again; their previous saved hours have been kept.</p></div>';
 		}
 		if ( $post_id && current_user_can( 'edit_post', $post_id ) && get_transient( centers_map_error_key( $post_id ) ) ) {
-			echo '<div class="notice notice-error"><p>The map location was not saved because it is already assigned to another tenant. Correct the Map shape ID in Details and update again.</p></div>';
+			echo '<div class="notice notice-error"><p>The map location was not saved because it is already assigned to another tenant. Select a different location in Details and update again.</p></div>';
 		}
 	}
 );
