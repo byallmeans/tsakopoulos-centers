@@ -40,7 +40,7 @@ cp .env.example .env   # set WP_URL=http://localhost:8890/greenhaven
 npm run dev
 ```
 
-The local network also creates dashboards at `/carmichael/wp-admin/` and `/sunrise-cirby/wp-admin/`. Each newly created subsite receives its own starter content; starting WordPress again does not overwrite edits. Carmichael and Sunrise & Cirby have placeholder center details and Visit, About, and Leasing pages. `npm run wp:stop` stops the network. Local WordPress edits do not publish live sites; restart the Astro dev server to refresh its cached content.
+The local network also creates dashboards at `/carmichael/wp-admin/` and `/sunrise-cirby/wp-admin/`. Each newly created subsite receives its own starter content; starting WordPress again does not overwrite edits. Carmichael and Sunrise Cirby Plaza include details from the supplied leasing brochures; tenant lists and leasing information should be confirmed before launch. `npm run wp:stop` stops the network. Local WordPress edits do not publish live sites; restart the Astro dev server to refresh its cached content.
 
 The network's required main site is an administrative hub and is hidden from the center switcher. Network administrators can still access it through Network Admin.
 
@@ -110,6 +110,7 @@ Editors also get an **Update live sites** button in the WordPress toolbar. If a 
 
 1. Replace the placeholder URL and colors in `web/sites/<slug>/site.config.mjs`, and add center-specific photos.
 2. Complete its Center entry, tenants and starter pages in its WordPress subsite (or edit `wordpress/seed/<slug>.json` for front-end-only work). Existing local subsites can receive missing starter entries without overwriting edits: from `wordpress/multisite`, run `../../node_modules/.bin/wp-env run cli wp eval-file wp-content/centers-seed/seed.php <slug> missing-only --url=http://localhost:8890/<slug>`.
+   The starter tenant lists and leasing contacts come from the provided brochures and need confirmation before launch; vacancy and hours are intentionally omitted.
 3. When ready to deploy, add its Worker configuration, add `<slug>` to the `center` list in `.github/workflows/deploy.yml`, and add `build (<slug>)` to the required checks in the `main` ruleset (Settings → Rules → Rulesets).
 4. Preview the sample pages locally with `WP_URL= CENTER=<slug> npm run dev` from `web/`.
 
