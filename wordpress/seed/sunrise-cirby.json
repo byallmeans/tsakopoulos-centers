@@ -1,14 +1,14 @@
 {
   "center": {
     "slug": "sunrise-cirby",
-    "name": "Sunrise & Cirby",
-    "headline": "Sunrise & Cirby",
-    "intro": null,
+    "name": "Sunrise Cirby Plaza",
+    "headline": "Sunrise Cirby Plaza",
+    "intro": "Shopping, dining and services at Sunrise Avenue and Cirby Way in Roseville.",
     "address": {
-      "street": null,
-      "city": null,
-      "region": null,
-      "postal": null
+      "street": "1000 Sunrise Avenue",
+      "city": "Roseville",
+      "region": "CA",
+      "postal": "95661"
     },
     "neighborhood": null,
     "phone": null,
@@ -20,29 +20,96 @@
     "heroVideoUrl": null,
     "heroImage": null
   },
-  "categories": [],
-  "tenants": [],
+  "categories": [
+    {
+      "slug": "dining",
+      "name": "Dining"
+    },
+    {
+      "slug": "grocery-essentials",
+      "name": "Grocery & Essentials"
+    },
+    {
+      "slug": "health-personal-care",
+      "name": "Health & Personal Care"
+    },
+    {
+      "slug": "services",
+      "name": "Services"
+    },
+    {
+      "slug": "shops",
+      "name": "Shops"
+    }
+  ],
+  "tenants": [
+    {
+      "slug": "jimboy-s-tacos",
+      "name": "Jimboy's Tacos",
+      "category": "dining"
+    },
+    {
+      "slug": "subway",
+      "name": "Subway",
+      "category": "dining"
+    },
+    {
+      "slug": "mcdonald-s",
+      "name": "McDonald's",
+      "category": "dining"
+    },
+    {
+      "slug": "mathnasium",
+      "name": "Mathnasium",
+      "category": "services"
+    },
+    {
+      "slug": "bricks-minifigs",
+      "name": "Bricks & Minifigs",
+      "category": "shops"
+    },
+    {
+      "slug": "taylor-made-fitness",
+      "name": "Taylor Made Fitness",
+      "category": "health-personal-care"
+    },
+    {
+      "slug": "royal-stage",
+      "name": "Royal Stage",
+      "category": "services"
+    },
+    {
+      "slug": "perfect-day-spa",
+      "name": "Perfect Day Spa",
+      "category": "health-personal-care"
+    },
+    {
+      "slug": "creatif-hair-studio",
+      "name": "Créatif Hair Studio",
+      "category": "health-personal-care"
+    }
+  ],
   "pages": [
     {
       "slug": "visit",
-      "title": "Visit Sunrise & Cirby",
+      "title": "Visit Sunrise Cirby Plaza",
       "seoTitle": null,
       "seoDescription": null,
-      "html": "<p>Information about Sunrise & Cirby is coming soon.</p>"
+      "html": "<p>Sunrise Cirby Plaza is at the southwest corner of Sunrise Avenue and Cirby Way in Roseville, California.</p><p>The center has surface parking for visitors.</p>"
     },
     {
       "slug": "about",
-      "title": "About Sunrise & Cirby",
+      "title": "About Sunrise Cirby Plaza",
       "seoTitle": null,
       "seoDescription": null,
-      "html": "<p>Information about Sunrise & Cirby is coming soon.</p>"
+      "html": "<p>Sunrise Cirby Plaza is a shopping center at the southwest corner of Sunrise Avenue and Cirby Way in Roseville, with a mix of shops, dining and services.</p>"
     },
     {
       "slug": "leasing",
-      "title": "Leasing at Sunrise & Cirby",
+      "title": "Leasing at Sunrise Cirby Plaza",
       "seoTitle": null,
       "seoDescription": null,
-      "html": "<p>Information about Sunrise & Cirby is coming soon.</p>"
+      "html": "<p>Sunrise Cirby Plaza offers retail space at Sunrise Avenue and Cirby Way in Roseville.</p><p>For current availability, contact Scott Laeber at <a href=\"tel:+19168379384\">916-837-9384</a> or <a href=\"mailto:Scott@Epic-rea.com\">Scott@Epic-rea.com</a>, or Grant Deary at <a href=\"tel:+19165992239\">916-599-2239</a> or <a href=\"mailto:Grant@Epic-rea.com\">Grant@Epic-rea.com</a> of EPIC Real Estate Advisors.</p>"
     }
   ]
 }

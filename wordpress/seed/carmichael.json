@@ -3,12 +3,12 @@
     "slug": "carmichael",
     "name": "Carmichael Village",
     "headline": "Carmichael Village",
-    "intro": null,
+    "intro": "Shopping, dining and everyday services at Fair Oaks Boulevard and Manzanita Avenue in Carmichael.",
     "address": {
-      "street": null,
-      "city": null,
-      "region": null,
-      "postal": null
+      "street": "4005 Manzanita Avenue",
+      "city": "Carmichael",
+      "region": "CA",
+      "postal": "95608"
     },
     "neighborhood": null,
     "phone": null,
@@ -20,29 +20,166 @@
     "heroVideoUrl": null,
     "heroImage": null
   },
-  "categories": [],
-  "tenants": [],
+  "categories": [
+    {
+      "slug": "dining",
+      "name": "Dining"
+    },
+    {
+      "slug": "grocery-essentials",
+      "name": "Grocery & Essentials"
+    },
+    {
+      "slug": "health-personal-care",
+      "name": "Health & Personal Care"
+    },
+    {
+      "slug": "services",
+      "name": "Services"
+    },
+    {
+      "slug": "shops",
+      "name": "Shops"
+    }
+  ],
+  "tenants": [
+    {
+      "slug": "bel-air",
+      "name": "Bel Air",
+      "category": "grocery-essentials"
+    },
+    {
+      "slug": "ace-hardware",
+      "name": "Ace Hardware",
+      "category": "grocery-essentials"
+    },
+    {
+      "slug": "dollar-tree",
+      "name": "Dollar Tree",
+      "category": "grocery-essentials"
+    },
+    {
+      "slug": "jamba",
+      "name": "Jamba",
+      "category": "dining"
+    },
+    {
+      "slug": "davita",
+      "name": "DaVita",
+      "category": "health-personal-care"
+    },
+    {
+      "slug": "golden-1-credit-union",
+      "name": "Golden 1 Credit Union",
+      "category": "services"
+    },
+    {
+      "slug": "bmo",
+      "name": "BMO",
+      "category": "services"
+    },
+    {
+      "slug": "starbucks",
+      "name": "Starbucks",
+      "category": "dining"
+    },
+    {
+      "slug": "orangetheory-fitness",
+      "name": "Orangetheory Fitness",
+      "category": "health-personal-care"
+    },
+    {
+      "slug": "noah-s-bagels",
+      "name": "Noah's Bagels",
+      "category": "dining"
+    },
+    {
+      "slug": "subway",
+      "name": "Subway",
+      "category": "dining"
+    },
+    {
+      "slug": "stretchlab",
+      "name": "StretchLab",
+      "category": "health-personal-care"
+    },
+    {
+      "slug": "round-table-pizza",
+      "name": "Round Table Pizza",
+      "category": "dining"
+    },
+    {
+      "slug": "baskin-robbins",
+      "name": "Baskin-Robbins",
+      "category": "dining"
+    },
+    {
+      "slug": "incredible-pets",
+      "name": "Incredible Pets",
+      "category": "shops"
+    },
+    {
+      "slug": "sport-clips",
+      "name": "Sport Clips",
+      "category": "health-personal-care"
+    },
+    {
+      "slug": "jack-s-urban-eats",
+      "name": "Jack's Urban Eats",
+      "category": "dining"
+    },
+    {
+      "slug": "leslie-s",
+      "name": "Leslie's",
+      "category": "shops"
+    },
+    {
+      "slug": "taco-bell",
+      "name": "Taco Bell",
+      "category": "dining"
+    },
+    {
+      "slug": "chick-fil-a",
+      "name": "Chick-fil-A",
+      "category": "dining"
+    },
+    {
+      "slug": "quest-diagnostics",
+      "name": "Quest Diagnostics",
+      "category": "health-personal-care"
+    },
+    {
+      "slug": "h-r-block",
+      "name": "H&R Block",
+      "category": "services"
+    },
+    {
+      "slug": "tokyo-express",
+      "name": "Tokyo Express",
+      "category": "dining"
+    }
+  ],
   "pages": [
     {
       "slug": "visit",
       "title": "Visit Carmichael Village",
       "seoTitle": null,
       "seoDescription": null,
-      "html": "<p>Information about Carmichael Village is coming soon.</p>"
+      "html": "<p>Carmichael Village is at the northwest corner of Fair Oaks Boulevard and Manzanita Avenue in Carmichael, California.</p><p>The center has surface parking for visitors.</p>"
     },
     {
       "slug": "about",
       "title": "About Carmichael Village",
       "seoTitle": null,
       "seoDescription": null,
-      "html": "<p>Information about Carmichael Village is coming soon.</p>"
+      "html": "<p>Carmichael Village is a shopping center at the northwest corner of Fair Oaks Boulevard and Manzanita Avenue in Carmichael, with a mix of shops, dining and services.</p>"
     },
     {
       "slug": "leasing",
       "title": "Leasing at Carmichael Village",
       "seoTitle": null,
       "seoDescription": null,
-      "html": "<p>Information about Carmichael Village is coming soon.</p>"
+      "html": "<p>Carmichael Village offers retail space at Fair Oaks Boulevard and Manzanita Avenue in Carmichael.</p><p>For current availability, contact Scott Laeber at <a href=\"tel:+19168379384\">916-837-9384</a> or <a href=\"mailto:Scott@Epic-rea.com\">Scott@Epic-rea.com</a>, or Grant Deary at <a href=\"tel:+19165992239\">916-599-2239</a> or <a href=\"mailto:Grant@Epic-rea.com\">Grant@Epic-rea.com</a> of EPIC Real Estate Advisors.</p>"
     }
   ]
 }
