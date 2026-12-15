@@ -48,11 +48,21 @@ The local network also creates dashboards at `/carmichael/wp-admin/` and `/sunri
 - Point `WP_URL` in `web/.env` at the appropriate center's WordPress subsite to work against its content, or leave it empty to use `wordpress/seed`.
 - Never push a local database over the hosted one once real tenant details are in it.
 - Secrets (WordPress passwords, GitHub and Cloudflare tokens) go in a password manager, never in git.
-- Work on a branch and open a pull request; only `main` deploys. Every push and pull request runs the build, so a red check means the site doesn't build.
+- `main` is protected: changes go through a pull request, and the `build (greenhaven)` check must pass before merging. Only `main` deploys.
+- Day to day:
+  ```sh
+  git switch main && git pull
+  git switch -c my-change
+  # edit, then
+  git commit -am "Describe the change"
+  git push -u origin my-change
+  gh pr create --fill
+  ```
+- Every push and pull request runs the build, so a red check means the site doesn't build.
 - Before pushing, run `npm run build` in `web/`. It's the same command the workflow runs.
 - Install packages with `npm install <name>` inside `web/` and commit the updated `package-lock.json` with it. The workflow uses `npm ci`, which fails if the lockfile and `package.json` disagree.
 - Use the Node version in `.nvmrc` (`nvm use`). The workflow reads the same file.
-- Pull requests get a Cloudflare preview link once the Cloudflare secrets are set.
+- Pull requests from branches in this repo also upload a Cloudflare preview version; its link is in the workflow's Preview step.
 
 ## Content model
 
@@ -78,8 +88,19 @@ The build reads everything in one request: `GET /wp-json/centers/v1/site/{center
    define( 'CENTERS_GITHUB_REPO', 'owner/tsakopoulos-centers' );
    define( 'CENTERS_GITHUB_TOKEN', '…' ); // fine-grained token: this repo, Contents read & write
    ```
-2. **GitHub repository secrets:** `WP_URL` is the Multisite network root (for example `https://cms.example.com`, without a center path). The workflow appends the center slug. Also set `CLOUDFLARE_API_TOKEN` (Workers edit) and `CLOUDFLARE_ACCOUNT_ID`.
-3. **Domain:** once it's on Cloudflare, uncomment `routes` in `web/sites/greenhaven/wrangler.jsonc`.
+2. **GitHub repository secrets** (Settings → Secrets and variables → Actions):
+   - `CLOUDFLARE_API_TOKEN`: set. Made from Cloudflare's "Edit Cloudflare Workers" template, no IP filter (GitHub's runners change IPs). Renew it before it expires.
+   - `CLOUDFLARE_ACCOUNT_ID`: set.
+   - `WP_URL`: not set yet. Add the Multisite network root (for example `https://cms.example.com`, without a center path) once WordPress is hosted. The workflow appends the center slug. Until then builds use `wordpress/seed`.
+   Without the Cloudflare secrets the build still runs and the deploy is skipped with a notice.
+3. **Cloudflare:** the account's workers.dev subdomain is `byallmeans`. Each center deploys as its own Worker:
+
+   | Center | Worker | Preview address |
+   | --- | --- | --- |
+   | Greenhaven Plaza | `greenhaven-plaza` | https://greenhaven-plaza.byallmeans.workers.dev |
+
+   To redeploy by hand: Actions → Build and deploy → Run workflow on `main`.
+4. **Launch on the real domain:** add the domain to Cloudflare, uncomment `routes` in `web/sites/greenhaven/wrangler.jsonc`, and add `"workers_dev": false` there so the preview address stops serving a duplicate copy.
 
 Editors also get an **Update live sites** button in the WordPress toolbar. If a build trigger fails, WordPress shows the reason at the top of the admin.
 
@@ -87,7 +108,7 @@ Editors also get an **Update live sites** button in the WordPress toolbar. If a 
 
 1. Copy `web/sites/greenhaven` to `web/sites/<slug>` and change the colors, URL, Worker name and hero photos.
 2. Add its Center entry, tenants and pages in the corresponding WordPress subsite (or a `wordpress/seed/<slug>.json` file for front-end-only work).
-3. Add `<slug>` to the `center` list in `.github/workflows/deploy.yml`.
+3. Add `<slug>` to the `center` list in `.github/workflows/deploy.yml`, and add `build (<slug>)` to the required checks in the `main` ruleset (Settings → Rules → Rulesets).
 4. Build locally with `CENTER=<slug> npm run dev`.
 
 ## Placeholders to replace before launch
