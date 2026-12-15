@@ -27,10 +27,10 @@ export function renderMarkers(shops,width,height,anchorFor,roofFor=null,desktopR
 }
 
 function placeMarker(anchor,radius,placed,width,height) {
-  const clear=p=>p[0]>=radius+1&&p[0]<=width-radius-1&&p[1]>=radius+1&&p[1]<=height-radius-1&&placed.every(other=>Math.hypot(p[0]-other[0],p[1]-other[1])>=radius*2+2);
+  const clear=p=>p[0]>=radius+1&&p[0]<=width-radius-1&&p[1]>=radius+1&&p[1]<=height-radius-1&&placed.every(other=>Math.hypot(p[0]-other[0],p[1]-other[1])>=radius*2+7);
   if (clear(anchor)) return anchor;
   for(let distance=2;distance<Math.max(width,height);distance+=2) for(let step=0;step<24;step++) {
-    const angle=step*Math.PI/12,p=[anchor[0]+Math.cos(angle)*distance,anchor[1]+Math.sin(angle)*distance];
+    const angle=Math.PI/2+step*Math.PI/12,p=[anchor[0]+Math.cos(angle)*distance,anchor[1]+Math.sin(angle)*distance];
     if(clear(p)) return p;
   }
   throw new RangeError('Not enough room to place map markers');

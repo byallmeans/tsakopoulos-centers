@@ -27,6 +27,8 @@ export function validateSchematicMap(map) {
     require(typeof shop.id==='string'&&/^[a-z0-9-]+$/.test(shop.id)&&!ids.has(shop.id),'shop IDs must be unique stable strings');ids.add(shop.id);
     require(typeof shop.name==='string'&&shop.name.trim()&&typeof shop.suite==='string'&&typeof shop.listed==='boolean',`invalid shop text: ${shop.id}`);
     require(polygon(shop.footprint)&&nonnegative(shop.height),`invalid footprint or height: ${shop.id}`);
+    require(shop.highlightFront===undefined||(Array.isArray(shop.highlightFront)&&shop.highlightFront.length===2&&shop.highlightFront.every(point)),`invalid highlight front: ${shop.id}`);
+    require(shop.foregroundWallEdges===undefined||(Array.isArray(shop.foregroundWallEdges)&&shop.foregroundWallEdges.every(i=>Number.isInteger(i)&&i>=0&&i<shop.footprint.length)),`invalid foreground wall edges: ${shop.id}`);
     require(shop.storefront===null||(shop.height>16&&Array.isArray(shop.storefront)&&shop.storefront.length===2&&shop.storefront.every(point)&&Math.hypot(shop.storefront[0][0]-shop.storefront[1][0],shop.storefront[0][1]-shop.storefront[1][1])>0),`invalid storefront: ${shop.id}`);
   }
   for(const shop of map.shops){
@@ -34,6 +36,7 @@ export function validateSchematicMap(map) {
   }
   require(map.shops.some(s=>s.listed),'at least one listed shop is required');
   require(Array.isArray(l.buildingGroups)&&l.buildingGroups.every(g=>Array.isArray(g)&&g.length>0),'invalid building groups');
+  require(l.groupOffsets===undefined||(Array.isArray(l.groupOffsets)&&l.groupOffsets.length===l.buildingGroups.length&&l.groupOffsets.every(pair=>Array.isArray(pair)&&pair.length===2&&pair.every(Number.isFinite))),'invalid group offsets');
   require(l.compressionAnchors===undefined||(Array.isArray(l.compressionAnchors)&&l.compressionAnchors.length===l.buildingGroups.length&&l.compressionAnchors.every(pair=>Array.isArray(pair)&&pair.length===2&&pair.every(index=>Number.isInteger(index)&&index>=0&&index<l.buildingGroups.length))),'invalid compression anchors');
   const members=l.buildingGroups.flat();
   require(members.length===ids.size&&new Set(members).size===ids.size&&members.every(id=>ids.has(id)),'building groups must cover every shop exactly once');

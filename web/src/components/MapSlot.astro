@@ -42,13 +42,19 @@ const selectedId = selectedShape && !unavailable.has(selectedShape.slug) ? green
     const map = JSON.parse(root.dataset.map!);
     const links: Record<string, {name: string; path: string}> = JSON.parse(root.dataset.links!);
     const selected = root.dataset.selected;
+    const rows = [...document.querySelectorAll<HTMLElement>('[data-map-id]')];
     let active = selected;
     let width = 0;
     let markers: { id: string; x: number; y: number }[] = [];
     function paint(id?: string) {
       active = id && links[id] ? id : selected;
-      svg.querySelectorAll<SVGElement>('[data-roof]').forEach(el => el.setAttribute('fill', el.dataset.roof === active ? 'var(--gh-sage)' : 'var(--gh-roof)'));
+      svg.querySelectorAll<SVGElement>('[data-roof]').forEach(el => {
+        const highlighted = el.dataset.roof === active;
+        el.setAttribute('fill', highlighted ? 'var(--gh-sage)' : 'var(--gh-roof)');
+      });
       svg.querySelectorAll<SVGElement>('[data-marker]').forEach(el => el.classList.toggle('is-active', el.dataset.marker === active));
+      svg.querySelectorAll<SVGElement>('[data-highlight]').forEach(el => el.style.display = el.dataset.highlight === active ? '' : 'none');
+      rows.forEach(el => el.classList.toggle('is-map-active', !!active && !!links[active] && el.dataset.mapId === active));
       status.textContent = active && links[active] ? `${links[active].name} highlighted on the map.` : '';
       const marker = id && links[id] ? markers.find(marker => marker.id === id) : undefined;
       popover.hidden = !marker;
@@ -84,7 +90,7 @@ const selectedId = selectedShape && !unavailable.has(selectedShape.slug) ? green
     svg.addEventListener('focusout', () => paint());
     svg.addEventListener('click', e => { const id = findId(e.target); if (id && links[id]) navigate(links[id].path); });
     svg.addEventListener('keydown', e => { const id = findId(e.target); if (id && links[id] && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); navigate(links[id].path); } });
-    document.querySelectorAll<HTMLElement>('[data-map-id]').forEach(el => {
+    rows.forEach(el => {
       el.addEventListener('pointerenter', () => paint(el.dataset.mapId));
       el.addEventListener('pointerleave', () => paint());
       el.addEventListener('focusin', () => paint(el.dataset.mapId));
