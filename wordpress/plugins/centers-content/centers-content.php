@@ -117,8 +117,8 @@ function centers_register_types() {
 	register_post_type(
 		'center',
 		array(
-			'label'        => 'Centers',
-			'labels'       => array( 'singular_name' => 'Center', 'add_new_item' => 'Add center' ),
+			'label'        => 'Center Details',
+			'labels'       => array( 'singular_name' => 'Center Details', 'add_new_item' => 'Add Center Details', 'edit_item' => 'Edit Center Details' ),
 			'public'       => false,
 			'show_ui'      => true,
 			'show_in_rest' => true,
@@ -126,6 +126,10 @@ function centers_register_types() {
 			'supports'     => array( 'title', 'thumbnail', 'revisions' ),
 		)
 	);
+	$center_slug = is_multisite() ? get_option( 'centers_center_slug' ) : '';
+	if ( $center_slug && get_posts( array( 'post_type' => 'center', 'name' => $center_slug, 'post_status' => 'any', 'numberposts' => 1, 'fields' => 'ids' ) ) ) {
+		get_post_type_object( 'center' )->cap->create_posts = 'do_not_allow';
+	}
 	register_post_type(
 		'tenant',
 		array(
@@ -141,7 +145,7 @@ function centers_register_types() {
 	register_post_type(
 		'center_page',
 		array(
-			'label'        => 'Center pages',
+			'label'        => 'Center Pages',
 			'labels'       => array( 'singular_name' => 'Center page', 'add_new_item' => 'Add page' ),
 			'public'       => false,
 			'show_ui'      => true,
@@ -185,6 +189,23 @@ function centers_register_types() {
 /* ---------------------------------------------------------------------------
  * Editing screens
  * ------------------------------------------------------------------------- */
+
+// A configured center site has one details record, so open it directly.
+add_action(
+	'admin_init',
+	function () {
+		global $pagenow;
+		$slug = is_multisite() ? get_option( 'centers_center_slug' ) : '';
+		if ( ! $slug || 'edit.php' !== $pagenow || ( $_GET['post_type'] ?? '' ) !== 'center' ) {
+			return;
+		}
+		$centers = get_posts( array( 'post_type' => 'center', 'name' => $slug, 'post_status' => 'any', 'numberposts' => 1 ) );
+		if ( $centers && current_user_can( 'edit_post', $centers[0]->ID ) ) {
+			wp_safe_redirect( get_edit_post_link( $centers[0]->ID, 'raw' ) );
+			exit;
+		}
+	}
+);
 
 add_action( 'add_meta_boxes', 'centers_add_meta_boxes' );
 function centers_add_meta_boxes() {
@@ -703,6 +724,95 @@ add_action(
 	function () {
 		remove_menu_page( 'edit-comments.php' );
 		remove_menu_page( 'edit.php' ); // Blog posts aren't used.
+		remove_menu_page( 'edit.php?post_type=page' ); // Center pages use their own content type.
+	}
+);
+
+// Offer direct links to each editable center page in the expanded menu.
+add_action(
+	'admin_menu',
+	function () {
+		global $submenu;
+		$parent = 'edit.php?post_type=center_page';
+		if ( ! isset( $submenu[ $parent ] ) ) {
+			return;
+		}
+		foreach ( $submenu[ $parent ] as &$item ) {
+			if ( $parent === $item[2] ) {
+				$item[0] = 'All Pages';
+			}
+		}
+		unset( $item );
+		$pages = get_posts( array(
+			'post_type'   => 'center_page',
+			'post_status' => array( 'publish', 'future', 'draft', 'pending', 'private' ),
+			'numberposts' => -1,
+			'orderby'     => 'menu_order title',
+			'order'       => 'ASC',
+		) );
+		$position = 1;
+		foreach ( $pages as $page ) {
+			if ( current_user_can( 'edit_post', $page->ID ) ) {
+				$title = $page->post_title ? $page->post_title : '(no title)';
+				add_submenu_page( $parent, $title, esc_html( $title ), 'edit_posts', 'post.php?post=' . $page->ID . '&action=edit', '', $position++ );
+			}
+		}
+	},
+	20
+);
+
+add_filter(
+	'submenu_file',
+	function ( $submenu_file ) {
+		$screen = get_current_screen();
+		$post_id = isset( $_GET['post'] ) ? absint( $_GET['post'] ) : 0;
+		if ( $screen && 'center_page' === $screen->post_type && $post_id ) {
+			return 'post.php?post=' . $post_id . '&action=edit';
+		}
+		return $submenu_file;
+	}
+);
+
+add_action(
+	'admin_bar_menu',
+	function ( $bar ) {
+		$bar->remove_node( 'new-page' );
+	},
+	999
+);
+
+// Keep the content editors together, with Media immediately below them.
+add_filter( 'custom_menu_order', '__return_true' );
+add_filter(
+	'menu_order',
+	function ( $order ) {
+		$pages = array_search( 'edit.php?post_type=center_page', $order, true );
+		$tenants = array_search( 'edit.php?post_type=tenant', $order, true );
+		if ( false !== $pages && false !== $tenants ) {
+			array_splice( $order, $pages, 1 );
+			$tenants = array_search( 'edit.php?post_type=tenant', $order, true );
+			array_splice( $order, $tenants, 0, 'edit.php?post_type=center_page' );
+		}
+		$media = array_search( 'upload.php', $order, true );
+		$last_content = array_search( 'edit.php?post_type=tenant', $order, true );
+		if ( false === $last_content ) {
+			$last_content = array_search( 'edit.php?post_type=center_page', $order, true );
+		}
+		if ( false === $media || false === $last_content ) {
+			return $order;
+		}
+		array_splice( $order, $media, 1 );
+		$last_content = array_search( false !== $tenants ? 'edit.php?post_type=tenant' : 'edit.php?post_type=center_page', $order, true );
+		array_splice( $order, $last_content + 1, 0, 'upload.php' );
+		return $order;
+	}
+);
+
+// Separate the site's content tools from the standard WordPress settings.
+add_action(
+	'admin_head',
+	function () {
+		echo '<style>#adminmenu #menu-media { border-bottom: 1px solid #50575e; padding-bottom: 8px; margin-bottom: 8px; } #adminmenu #menu-media + .wp-menu-separator { display: none; }</style>';
 	}
 );
 

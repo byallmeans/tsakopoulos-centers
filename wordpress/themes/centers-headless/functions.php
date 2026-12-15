@@ -22,7 +22,7 @@ add_action(
 			'centers_help',
 			'Editing the center sites',
 			function () {
-				echo '<p>Edit <a href="' . esc_url( admin_url( 'edit.php?post_type=tenant' ) ) . '">Tenants</a>, <a href="' . esc_url( admin_url( 'edit.php?post_type=center' ) ) . '">Centers</a> and <a href="' . esc_url( admin_url( 'edit.php?post_type=center_page' ) ) . '">Center pages</a>.</p>';
+				echo '<p>Edit <a href="' . esc_url( admin_url( 'edit.php?post_type=tenant' ) ) . '">Tenants</a>, <a href="' . esc_url( admin_url( 'edit.php?post_type=center' ) ) . '">Center Details</a> and <a href="' . esc_url( admin_url( 'edit.php?post_type=center_page' ) ) . '">Center Pages</a>.</p>';
 				if ( is_multisite() && 'local' === wp_get_environment_type() ) {
 					echo '<p>This is a local environment. Changes do not update a live site; restart the development server or rebuild the preview to see them.</p>';
 					return;
