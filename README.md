@@ -34,9 +34,9 @@ npm run dev            # http://localhost:4321
 
 ```sh
 npm install            # in the repo root
-npm run wp:start       # http://localhost:8890/greenhaven/wp-admin  (admin / password)
+npm run wp:start       # http://localhost:8890/wp-admin  (admin / password)
 cd web
-cp .env.example .env   # set WP_URL=http://localhost:8890/greenhaven
+cp .env.example .env   # set WP_URL=http://localhost:8890
 npm run dev
 ```
 
@@ -73,12 +73,12 @@ The build reads everything in one request: `GET /wp-json/centers/v1/site/{center
 
 ## Deploying
 
-1. **WordPress host:** choose a host that supports subdirectory Multisite. Create subsites at `/greenhaven/`, `/carmichael/` and `/sunrise-cirby/`, network-activate the plugin and enable and activate the theme for each. Set the `centers_center_slug` option on each subsite to its corresponding slug, create its Center entry with that slug, and set permalinks to "Post name". Then add in the network's `wp-config.php`:
+1. **WordPress host:** choose a host that supports subdirectory Multisite. Use the main site for Greenhaven and create subsites at `/carmichael/` and `/sunrise-cirby/`. Network-activate the plugin and enable and activate the theme for each. Set the `centers_center_slug` option on each site to its corresponding slug, create its Center entry with that slug, and set permalinks to "Post name". Then add in the network's `wp-config.php`:
    ```php
    define( 'CENTERS_GITHUB_REPO', 'owner/tsakopoulos-centers' );
    define( 'CENTERS_GITHUB_TOKEN', '…' ); // fine-grained token: this repo, Contents read & write
    ```
-2. **GitHub repository secrets:** `WP_URL` is the Multisite network root (for example `https://cms.example.com`, without a center path). The workflow appends the center slug. Also set `CLOUDFLARE_API_TOKEN` (Workers edit) and `CLOUDFLARE_ACCOUNT_ID`.
+2. **GitHub repository secrets:** `WP_URL` is the Multisite network root (for example `https://cms.example.com`). The workflow uses it for Greenhaven and appends the center slug for the other sites. Also set `CLOUDFLARE_API_TOKEN` (Workers edit) and `CLOUDFLARE_ACCOUNT_ID`.
 3. **Domain:** once it's on Cloudflare, uncomment `routes` in `web/sites/greenhaven/wrangler.jsonc`.
 
 Editors also get an **Update live sites** button in the WordPress toolbar. If a build trigger fails, WordPress shows the reason at the top of the admin.

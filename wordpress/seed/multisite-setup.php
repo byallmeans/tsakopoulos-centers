@@ -12,8 +12,30 @@ if ( ! is_plugin_active_for_network( 'centers-content/centers-content.php' ) ) {
 }
 WP_Theme::network_enable_theme( 'centers-headless' );
 $network = get_network();
+
+// Greenhaven is the network's required main site, not an additional subsite.
+$configured = get_option( 'centers_center_slug' );
+if ( $configured && 'greenhaven' !== $configured ) {
+    WP_CLI::error( 'The main site is already assigned to another center; no content was changed.' );
+}
+if ( ! $configured ) {
+    $old_path = trailingslashit( $network->path ) . 'greenhaven/';
+    $old_sites = get_sites( array( 'network_id' => $network->id, 'domain' => $network->domain, 'path' => $old_path, 'number' => 1 ) );
+    $main_centers = get_posts( array( 'post_type' => 'center', 'post_status' => 'any', 'numberposts' => 1 ) );
+    if ( $old_sites || $main_centers ) {
+        WP_CLI::error( 'Existing center content needs migration to the main site before setup can continue.' );
+    }
+    update_option( 'centers_center_slug', 'greenhaven' );
+    update_option( 'blogname', 'Greenhaven Plaza' );
+    update_option( 'permalink_structure', '/%postname%/' );
+    switch_theme( 'centers-headless' );
+    $args = array( 'greenhaven' );
+    include __DIR__ . '/seed.php';
+    WP_CLI::log( 'Initialized Greenhaven Plaza as the main site.' );
+} else {
+    WP_CLI::log( 'Found Greenhaven Plaza as the main site.' );
+}
 $centers = array(
-    'greenhaven' => 'Greenhaven Plaza',
     'carmichael' => 'Carmichael Village',
     'sunrise-cirby' => 'Sunrise & Cirby',
 );
@@ -41,11 +63,6 @@ foreach ( $centers as $slug => $name ) {
     if ( $created ) {
         switch_theme( 'centers-headless' );
         update_option( 'permalink_structure', '/%postname%/' );
-        if ( 'greenhaven' === $slug ) {
-            // Seed only a newly created site. Never reseed an existing site on startup.
-            $args = array( 'greenhaven' );
-            include __DIR__ . '/seed.php';
-        }
     }
     restore_current_blog();
     WP_CLI::log( ( $created ? 'Created ' : 'Found ' ) . $name . ' at ' . $path );

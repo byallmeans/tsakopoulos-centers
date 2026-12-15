@@ -42,7 +42,7 @@ jobs:
       - run: npm ci
       - name: Build center
         run: |
-          if [ -n "$WP_URL" ]; then
+          if [ -n "$WP_URL" ] && [ "$CENTER" != "greenhaven" ]; then
             export WP_URL="${WP_URL%/}/$CENTER"
           fi
           npm run build
