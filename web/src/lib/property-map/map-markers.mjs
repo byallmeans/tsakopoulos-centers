@@ -1,18 +1,23 @@
 import { directoryShops } from './site-data.mjs';
 
 /** Shared numbered markers, with collision handling in the rendered map space. */
-export function renderMarkers(shops,width,height,anchorFor,roofFor=null,desktopRadius=9) {
-  const preferredRadius=width<520?7:desktopRadius;
+export function renderMarkers(shops,width,height,anchorFor,roofFor=null,desktopRadius=9,anchored=false) {
+  const listed=directoryShops(shops);
+  const anchors=anchored?listed.map(anchorFor):[];
+  const separation=anchored?Math.min(Infinity,...anchors.flatMap((a,i)=>anchors.slice(i+1).map(b=>Math.hypot(a[0]-b[0],a[1]-b[1])))):Infinity;
+  const preferredRadius=anchored?Math.min(Math.max(5.4,desktopRadius*(width-44)/756),(separation-1)/2):(width<520?7:desktopRadius);
   const fontSize=preferredRadius+1;
+  const anchoredFontScale=1.5-0.35*Math.max(0,Math.min(1,(width-520)/380));
   let svg='';
   const placed=[];
   const markers=[];
-  for (const [index,shop] of directoryShops(shops).entries()) {
-    const anchor=anchorFor(shop);
+  for (const [index,shop] of listed.entries()) {
+    const anchor=anchored?anchors[index]:anchorFor(shop);
     let radius=preferredRadius;
     // Preserve each original anchor unless its marker overlaps or leaves the map.
     let q;
-    if(roofFor){
+    if(anchored) q=anchor;
+    else if(roofFor){
       const fitted=fitRoofMarker(roofFor(shop),anchor,radius);
       q=fitted.point;
       radius=fitted.radius;
@@ -21,7 +26,8 @@ export function renderMarkers(shops,width,height,anchorFor,roofFor=null,desktopR
     const number = shop.number ?? index + 1;
     markers.push({ id:shop.id, number, x:q[0], y:q[1], radius });
     if (!roofFor&&Math.hypot(q[0]-anchor[0],q[1]-anchor[1])>1) svg+=`<line x1="${anchor[0]}" y1="${anchor[1]}" x2="${q[0]}" y2="${q[1]}" stroke="var(--gh-edge)" stroke-width=".7" pointer-events="none" aria-hidden="true"/>`;
-    svg+=`<g data-shop="${shop.id}" data-marker="${shop.id}" class="gh-marker" aria-hidden="true" transform="translate(${q[0]} ${q[1]})"><circle r="${radius}"/><text text-anchor="middle" dominant-baseline="central" font-family="Arial,sans-serif" font-size="${roofFor?Math.min(fontSize,radius*1.1):fontSize}" font-weight="600">${number}</text></g>`;
+    const badge=anchored?'':`<circle r="${radius}"/>`;
+    svg+=`<g data-shop="${shop.id}" data-marker="${shop.id}" class="gh-marker" aria-hidden="true" transform="translate(${q[0]} ${q[1]})" style="--marker-stroke:${anchored?radius/6:1.5}px">${badge}<text text-anchor="middle" dominant-baseline="central" font-family="Arial,sans-serif" font-size="${anchored?radius*anchoredFontScale:roofFor?Math.min(fontSize,radius*1.1):fontSize}" font-weight="${anchored?700:600}">${number}</text></g>`;
   }
   return {svg,markers};
 }

@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { groupHours, formatRange, formatHoursSummary, openingHoursSpec } from '../src/lib/hours.ts';
 import { mapAssignments } from '../src/lib/property-map/assignments.ts';
 import { greenhavenMapId } from '../src/lib/property-map/greenhaven.ts';
+import { readFileSync } from 'node:fs';
+import { renderMap } from '../src/lib/property-map/map-renderer.mjs';
 
 test('blank days remain unknown while explicit closed days stay closed', () => {
   const hours = { mon: '09:00-17:00', tue: 'closed' };
@@ -34,4 +36,19 @@ test('conflicting map locations never link to either tenant', () => {
   assert.equal(byShape.has('0'), false);
   assert.equal(byShape.get('16').slug, 'walgreens');
   assert.deepEqual([...unavailable].sort(), ['ace-hardware', 'other', 'taco-bell']);
+});
+
+test('map markers stay anchored and scale with the map', () => {
+  const map = JSON.parse(readFileSync(new URL('../sites/greenhaven/map.json', import.meta.url))).map;
+  const small = renderMap(map, 720).markers;
+  const large = renderMap(map, 1000).markers;
+  assert.equal(small.length, large.length);
+  const padding = map.layout.padding;
+  for (let i = 0; i < small.length; i++) {
+    assert.equal(small[i].id, large[i].id);
+    for (const axis of ['x', 'y']) {
+      assert.ok(Math.abs((small[i][axis] - padding) / (720 - 2 * padding) - (large[i][axis] - padding) / (1000 - 2 * padding)) < 1e-9);
+    }
+    assert.ok(Math.abs(small[i].radius / (720 - 2 * padding) - large[i].radius / (1000 - 2 * padding)) < 1e-9);
+  }
 });

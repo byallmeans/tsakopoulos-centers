@@ -135,6 +135,6 @@ export function renderSchematicMap(map,width) {
   },map.markerPlacement==='roof'?shop=>{
     group=groups.get(shop.id);
     return shop.footprint.map(p=>position(...p,shop.height));
-  }:null,map.desktopMarkerRadius):{svg:'',markers:[]};
+  }:null,map.desktopMarkerRadius,map.markerPlacement==='anchored'):{svg:'',markers:[]};
   return {svg:svg+numbered.svg,width,height,markers:numbered.markers};
 }

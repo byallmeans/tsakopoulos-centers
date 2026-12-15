@@ -8,7 +8,7 @@ export function validateSchematicMap(map) {
   const nonnegative=n=>Number.isFinite(n)&&n>=0;
   const colors=new Set(['var(--gh-shadow)','var(--gh-ground)','var(--gh-road)','var(--gh-walk)','var(--gh-mark)','var(--gh-landscape)']);
   require(map.buildingStyle===undefined||map.buildingStyle==='sunrise','invalid building style');
-  require(map.markerPlacement===undefined||map.markerPlacement==='roof','invalid marker placement');
+  require(map.markerPlacement===undefined||['roof','anchored'].includes(map.markerPlacement),'invalid marker placement');
   require(map.showMarkers===undefined||typeof map.showMarkers==='boolean','invalid marker option');
   require(map.desktopMarkerRadius===undefined||positive(map.desktopMarkerRadius),'invalid desktop marker radius');
   require(typeof map.description==='string'&&map.description.trim(),'map description is required');
