@@ -20,7 +20,8 @@ export function renderSchematicMap(map,width) {
     // Linked groups move together so compression cannot shrink their gap.
     const anchors=layout.compressionAnchors?.[group]??[group,group];
     const center=[centers[anchors[0]][0],centers[anchors[1]][1]];
-    return [x+(layout.center[0]-center[0])*(1-layout.compression),y+(layout.center[1]-center[1])*(1-layout.compression)];
+    const offset=layout.groupOffsets?.[group]??[0,0];
+    return [x+(layout.center[0]-center[0])*(1-layout.compression)+offset[0],y+(layout.center[1]-center[1])*(1-layout.compression)+offset[1]];
   };
   const perspective=map.projection.perspective;
   const camera=perspective?[perspective.center[0],perspective.center[1]+perspective.distance]:null;
@@ -62,7 +63,7 @@ export function renderSchematicMap(map,width) {
       svg+=`<text x="${q[0]}" y="${q[1]}" text-anchor="middle" fill="var(--gh-ink)" font-family="Arial,sans-serif" font-size="${feature.size}">${escapeHtml(feature.text)}</text>`;
     }
   }
-  let walls='',roofs='';
+  let walls='',roofs='',highlights='';
   // Equal-height roofs share one plane and must cover all wall faces below it.
   const roofLayering=map.markerPlacement==='roof'&&new Set(map.shops.filter(s=>s.height>0).map(s=>s.height)).size===1;
   // A stepped anchor's front edge must cover the recessed neighboring storefront.
@@ -79,16 +80,37 @@ export function renderSchematicMap(map,width) {
       const visible=camera?(b[1]-a[1])*(camera[0]-middle[0])-(b[0]-a[0])*(camera[1]-middle[1])>0:matrix[1]>0?-(b[1]-a[1])*matrix[1]-(b[0]-a[0])*matrix[0]>0:b[0]<a[0]||b[1]>a[1];
       if(visible){
         const neighbors=camera?map.shops.filter(other=>other.id!==shop.id&&other.height===z&&groups.get(other.id)===group).map(other=>other.footprint):[];
-        for(const [start,end] of exposedWallSegments(a,b,neighbors))polygon([[...start,0],[...end,0],[...end,z],[...start,z]],b[0]<a[0]?'var(--gh-wall-light)':'var(--gh-wall)');
+        for(const [start,end] of exposedWallSegments(a,b,neighbors)){
+          const face=[[...start,0],[...end,0],[...end,z],[...start,z]];
+          polygon(face,b[0]<a[0]?'var(--gh-wall-light)':'var(--gh-wall)');
+        }
       }
     }
     const wallEnd=svg.length;
     polygon(shape.map(p=>[...p,z]),'var(--gh-roof)',`data-roof="${shop.id}" stroke="var(--gh-edge)" stroke-width=".65" stroke-linejoin="round" ${z===0?'stroke-dasharray="4 3"':''}`);
+    highlights+=`<polygon data-highlight="${shop.id}" points="${points(shape.map(p=>[...p,z]))}" fill="none" stroke="var(--gh-edge)" stroke-width="2.5" stroke-linejoin="round" pointer-events="none" style="display:none"/>`;
     const roofEnd=svg.length;
     for(const storefront of [shop.storefront,...(shop.additionalStorefronts??[])]){
       const face={...shop,storefront};
       const visibleFace=camera?{...face,footprint:face.footprint.map(p=>schematic(...p,group)),storefront:storefront?.map(p=>schematic(...p,group))}:face;
-      if(isStorefrontVisible(visibleFace,matrix,camera))drawStorefront(face,polygon,line,{maxPanelWidth:map.buildingStyle==='sunrise'?null:28,outline:map.buildingStyle==='sunrise'});
+      if(isStorefrontVisible(visibleFace,matrix,camera)){
+        drawStorefront(face,polygon,line,{maxPanelWidth:map.buildingStyle==='sunrise'?null:28,outline:map.buildingStyle==='sunrise'});
+        if(!shop.highlightFront){
+          const [a,b]=storefront;
+          highlights+=`<polyline data-highlight="${shop.id}" points="${points([[...a,0],[...a,z],[...b,z],[...b,0]])}" fill="none" stroke="var(--gh-edge)" stroke-width="2.5" stroke-linejoin="round" pointer-events="none" style="display:none"/>`;
+        }
+      }
+    }
+    if(shop.foregroundWallEdges?.length){
+      polygon(shape.map(p=>[...p,z]),'var(--gh-roof)',`data-roof="${shop.id}" stroke="var(--gh-edge)" stroke-width=".65" stroke-linejoin="round"`);
+      for(const i of shop.foregroundWallEdges){
+        const a=shape[i],b=shape[(i+1)%shape.length];
+        polygon([[...a,0],[...b,0],[...b,z],[...a,z]],b[0]<a[0]?'var(--gh-wall-light)':'var(--gh-wall)');
+      }
+    }
+    if(shop.highlightFront){
+      const [a,b]=shop.highlightFront;
+      highlights+=`<polyline data-highlight="${shop.id}" points="${points([[...a,0],[...a,z],[...b,z],[...b,0]])}" fill="none" stroke="var(--gh-edge)" stroke-width="2.5" stroke-linejoin="round" pointer-events="none" style="display:none"/>`;
     }
     if(roofLayering){
       const start=svg.lastIndexOf('<g data-shop=');
@@ -98,6 +120,7 @@ export function renderSchematicMap(map,width) {
     }else svg+='</g>';
   }
   if(roofLayering)svg+=walls+roofs;
+  svg+=highlights;
   group=null;
   for(const label of map.labels){
     if(width<label.minWidth)continue;
@@ -112,6 +135,6 @@ export function renderSchematicMap(map,width) {
   },map.markerPlacement==='roof'?shop=>{
     group=groups.get(shop.id);
     return shop.footprint.map(p=>position(...p,shop.height));
-  }:null,map.desktopMarkerRadius):{svg:'',markers:[]};
+  }:null,map.desktopMarkerRadius,map.markerPlacement==='anchored'):{svg:'',markers:[]};
   return {svg:svg+numbered.svg,width,height,markers:numbered.markers};
 }
