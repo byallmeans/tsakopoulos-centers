@@ -37,12 +37,18 @@ const { hours } = Astro.props;
 
     const t = span(today);
     const y = span(today + 6);
+    // A blank day means unknown, not closed. Do not guess today's status.
+    if (!hours[DAYS[today]]) {
+      el.hidden = true;
+      return;
+    }
     let open = false, text = '';
     if (t && now >= t.open && now < t.close) { open = true; text = `Closes ${fmt(t.c)}`; }
     else if (y && y.close > 24 * 60 && now < y.close - 24 * 60) { open = true; text = `Closes ${fmt(y.c)}`; }
     else if (t && now < t.open) text = `Opens ${fmt(t.o)}`;
     else {
       for (let i = 1; i <= 7; i++) {
+        if (!hours[DAYS[(today + i) % 7]]) break; // A missing day could open sooner.
         const n = span(today + i);
         if (n) { text = `Opens ${fmt(n.o)} ${i === 1 ? 'tomorrow' : DAYS[(today + i) % 7].replace(/^./, (s) => s.toUpperCase())}`; break; }
       }

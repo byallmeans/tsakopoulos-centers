@@ -4,7 +4,7 @@ import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import LogoStrip from '../components/LogoStrip.astro';
 import { getSite, cityLine, directionsUrl } from '../lib/site';
-import { groupHours, formatRange } from '../lib/hours';
+import { groupHours, formatHoursSummary } from '../lib/hours';
 import { centerAsset } from '../lib/assets';
 import { centerSchema, graph } from '../lib/schema';
 
@@ -38,7 +38,7 @@ const description = c.intro ?? `${c.name} at ${c.address.street}, ${cityLine(sit
         <h2 id="visit-title">Plan your visit</h2>
         <address>{c.address.street}<br />{cityLine(site)}</address>
         <p>
-          {c.hours && groupHours(c.hours).map((h) => <>Open {h.days.toLowerCase()} · {formatRange(h.value, true)}<br /></>)}
+          {c.hours && groupHours(c.hours).map((h) => <>{formatHoursSummary(h)}<br /></>)}
           {c.hoursNote}
         </p>
         <a class="button button--primary" href={directionsUrl(site)}>Get directions <Icon name="arrow" /></a>
