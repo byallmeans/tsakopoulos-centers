@@ -193,11 +193,16 @@ function centers_register_types() {
 // Category names and images are used by the home page cards.
 function centers_category_card_field( $term = null ) {
 	$id = $term instanceof WP_Term ? absint( get_term_meta( $term->term_id, 'centers_card_image_id', true ) ) : 0;
-	$url = $id ? wp_get_attachment_image_url( $id, 'medium' ) : '';
+	$slug = $term instanceof WP_Term ? $term->slug : '';
+	$defaults = array( 'dining', 'grocery-essentials', 'health-personal-care', 'services', 'shops' );
+	$default_url = in_array( $slug, $defaults, true ) ? plugins_url( 'admin/category-images/' . $slug . '.jpg', __FILE__ ) : '';
+	$custom_url = $id ? wp_get_attachment_image_url( $id, 'medium' ) : '';
+	$url = $custom_url ?: $default_url;
 	wp_nonce_field( 'centers_category_card', 'centers_category_card_nonce' );
-	echo '<div data-category-card-picker>';
+	printf( '<div data-category-card-picker data-default-image="%s">', esc_url( $default_url ) );
 	printf( '<input type="hidden" name="centers_card_image_id" value="%d" data-card-image-id>', $id );
-	printf( '<p><img data-card-image-preview src="%s" alt="" style="max-width:240px;height:auto" %s></p>', esc_url( $url ), $url ? '' : 'hidden' );
+	printf( '<p><img data-card-image-preview src="%s" alt="Current home page card image" style="max-width:240px;height:auto" %s></p>', esc_url( $url ), $url ? '' : 'hidden' );
+	printf( '<p class="description" data-card-image-status %s>%s</p>', $url ? '' : 'hidden', $custom_url ? 'Custom image' : 'Default image' );
 	echo '<button type="button" class="button" data-card-image-select>Choose or upload image</button> <button type="button" class="button" data-card-image-clear>Clear image</button>';
 	echo '<p class="description">Used as the background for this category on the home page. Clearing it restores the default image, if available.</p></div>';
 }

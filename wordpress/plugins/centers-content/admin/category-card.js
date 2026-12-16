@@ -1,10 +1,15 @@
 document.querySelectorAll('[data-category-card-picker]').forEach((picker) => {
   const input = picker.querySelector('[data-card-image-id]');
   const preview = picker.querySelector('[data-card-image-preview]');
+  const status = picker.querySelector('[data-card-image-status]');
+  const defaultImage = picker.dataset.defaultImage;
   const clear = () => {
     input.value = '';
-    preview.hidden = true;
-    preview.removeAttribute('src');
+    preview.hidden = !defaultImage;
+    status.hidden = !defaultImage;
+    if (defaultImage) preview.src = defaultImage;
+    else preview.removeAttribute('src');
+    status.textContent = 'Default image';
   };
 
   picker.querySelector('[data-card-image-select]').addEventListener('click', () => {
@@ -14,6 +19,8 @@ document.querySelectorAll('[data-category-card-picker]').forEach((picker) => {
       input.value = image.id;
       preview.src = image.sizes?.medium?.url || image.url;
       preview.hidden = false;
+      status.hidden = false;
+      status.textContent = 'Custom image';
     });
     frame.open();
   });
