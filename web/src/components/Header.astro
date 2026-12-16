@@ -29,7 +29,7 @@ const external = leasing.startsWith('http');
 <style>
   .header { background: var(--brand); color: var(--white); }
   .header__inner {
-    display: grid; grid-template-columns: auto 1fr auto; align-items: center;
+    display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center;
     gap: 1rem 2rem; min-height: 5rem; padding-block: 0.75rem;
   }
   .header__home { text-decoration: none; }
@@ -46,7 +46,7 @@ const external = leasing.startsWith('http');
   @media (max-width: 52rem) {
     .header__inner { grid-template-columns: 1fr auto; }
     .header__nav { grid-column: 1 / -1; grid-row: 2; }
-    .header__nav ul { justify-content: flex-start; gap: 1.75rem; }
+    .header__nav ul { gap: 1.75rem; }
     .header__leasing { padding-inline: 1.25rem; }
   }
   @media (max-width: 26rem) {
