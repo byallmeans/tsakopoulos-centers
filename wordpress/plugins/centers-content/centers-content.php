@@ -190,6 +190,49 @@ function centers_register_types() {
  * Editing screens
  * ------------------------------------------------------------------------- */
 
+// Category names and images are used by the home page cards.
+function centers_category_card_field( $term = null ) {
+	$id = $term instanceof WP_Term ? absint( get_term_meta( $term->term_id, 'centers_card_image_id', true ) ) : 0;
+	$url = $id ? wp_get_attachment_image_url( $id, 'medium' ) : '';
+	wp_nonce_field( 'centers_category_card', 'centers_category_card_nonce' );
+	echo '<div data-category-card-picker>';
+	printf( '<input type="hidden" name="centers_card_image_id" value="%d" data-card-image-id>', $id );
+	printf( '<p><img data-card-image-preview src="%s" alt="" style="max-width:240px;height:auto" %s></p>', esc_url( $url ), $url ? '' : 'hidden' );
+	echo '<button type="button" class="button" data-card-image-select>Choose or upload image</button> <button type="button" class="button" data-card-image-clear>Clear image</button>';
+	echo '<p class="description">Used as the background for this category on the home page. Clearing it restores the default image, if available.</p></div>';
+}
+add_action( 'tenant_category_add_form_fields', function () {
+	echo '<div class="form-field"><label>Home page card image</label>';
+	centers_category_card_field();
+	echo '</div>';
+} );
+add_action( 'tenant_category_edit_form_fields', function ( $term ) {
+	echo '<tr class="form-field"><th scope="row">Home page card image</th><td>';
+	centers_category_card_field( $term );
+	echo '</td></tr>';
+} );
+function centers_save_category_card( $term_id ) {
+	if ( ! isset( $_POST['centers_category_card_nonce'], $_POST['centers_card_image_id'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['centers_category_card_nonce'] ) ), 'centers_category_card' ) || ! current_user_can( 'edit_term', $term_id ) ) {
+		return;
+	}
+	$id = absint( $_POST['centers_card_image_id'] );
+	if ( $id && wp_attachment_is_image( $id ) ) {
+		update_term_meta( $term_id, 'centers_card_image_id', $id );
+	} elseif ( ! $id ) {
+		delete_term_meta( $term_id, 'centers_card_image_id' );
+	}
+}
+add_action( 'created_tenant_category', 'centers_save_category_card' );
+add_action( 'edited_tenant_category', 'centers_save_category_card' );
+add_action( 'admin_enqueue_scripts', function ( $hook ) {
+	$screen = get_current_screen();
+	if ( ! in_array( $hook, array( 'edit-tags.php', 'term.php' ), true ) || ! $screen || 'tenant_category' !== $screen->taxonomy ) {
+		return;
+	}
+	wp_enqueue_media();
+	wp_enqueue_script( 'centers-category-card', plugins_url( 'admin/category-card.js', __FILE__ ), array( 'jquery' ), filemtime( __DIR__ . '/admin/category-card.js' ), true );
+} );
+
 // A configured center site has one details record, so open it directly.
 add_action(
 	'admin_init',
@@ -596,7 +639,8 @@ function centers_site_response( WP_REST_Request $request ) {
 	$categories = array();
 	foreach ( get_terms( array( 'taxonomy' => 'tenant_category', 'hide_empty' => false, 'orderby' => 'term_order' ) ) as $term ) {
 		if ( isset( $used_categories[ $term->slug ] ) ) {
-			$categories[] = array( 'slug' => $term->slug, 'name' => html_entity_decode( $term->name ) );
+			$image_id = absint( get_term_meta( $term->term_id, 'centers_card_image_id', true ) );
+			$categories[] = array( 'slug' => $term->slug, 'name' => html_entity_decode( $term->name ), 'cardImageUrl' => $image_id ? wp_get_attachment_image_url( $image_id, 'large' ) ?: null : null );
 		}
 	}
 
@@ -631,6 +675,14 @@ function centers_site_response( WP_REST_Request $request ) {
  * ------------------------------------------------------------------------- */
 
 add_action( 'transition_post_status', 'centers_queue_build', 10, 3 );
+function centers_queue_category_build() {
+	if ( ! centers_local_multisite() && ! wp_next_scheduled( 'centers_trigger_build' ) ) {
+		wp_schedule_single_event( time() + 60, 'centers_trigger_build' );
+	}
+}
+add_action( 'created_tenant_category', 'centers_queue_category_build', 20 );
+add_action( 'edited_tenant_category', 'centers_queue_category_build', 20 );
+add_action( 'delete_tenant_category', 'centers_queue_category_build', 20 );
 function centers_queue_build( $new, $old, $post ) {
 	if ( centers_local_multisite() ) {
 		return;

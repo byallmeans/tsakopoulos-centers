@@ -79,6 +79,8 @@ Hours are entered as `09:00-20:00` or `closed`. Each WordPress subsite owns its 
 
 The build reads everything in one request: `GET /wp-json/centers/v1/site/{center}`.
 
+To update a home page card, open **Tenants → Categories** in the center's WordPress dashboard and edit the category. Its name is the card title; **Home page card image** lets you choose an image from the media library. Clearing the image restores the bundled default where one exists. Categories with no tenants do not appear on the home page.
+
 ## Interactive maps
 
 `web/src/components/MapSlot.astro` is a placeholder on the Directory page and on each tenant page. Replace its markup with the map embed. On tenant pages it receives `tenant` (the tenant slug); the tenant's map shape ID is available as `t.mapId` in `src/pages/directory/[tenant].astro` if the map needs it.
