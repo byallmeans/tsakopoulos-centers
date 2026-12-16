@@ -30,10 +30,13 @@ const { tenants } = Astro.props;
   .strip:hover .strip__track, .strip:focus-within .strip__track { animation-play-state: paused; }
   .strip__list { display: flex; align-items: center; gap: clamp(3rem, 6vw, 5.5rem); padding: 0 clamp(1.5rem, 3vw, 2.75rem); margin: 0; list-style: none; }
   .strip a { display: block; text-decoration: none; }
-  .strip img { height: clamp(3.5rem, 6vw, 5.5rem); width: auto; }
+  .strip img { display: block; width: 8rem; height: 3.6rem; object-fit: contain; }
   .strip span { font-size: var(--step-2); font-weight: 650; letter-spacing: -0.02em; white-space: nowrap; }
   .strip a:hover span { color: var(--action); }
   @keyframes strip { to { transform: translateX(-50%); } }
+  @media (max-width: 40rem) {
+    .strip img { width: 6.4rem; height: 2.88rem; }
+  }
   @media (prefers-reduced-motion: reduce) {
     .strip__track { animation: none; width: auto; }
     .strip__list[aria-hidden] { display: none; }

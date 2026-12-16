@@ -119,6 +119,6 @@ Editors also get an **Update live sites** button in the WordPress toolbar. If a 
 - Logo: `src/components/Logo.astro` draws a stand-in wordmark.
 - Hero photos in `web/sites/greenhaven/assets/` are cropped from the mockups; add the drone footage URL to the center in WordPress.
 - Tenant details other than Ace Hardware are names and categories only. Ace's hours and copy come from the mockup and need checking.
-- Tenant logos for the home page strip (set "Logo" on each featured tenant; names show until then).
+- Greenhaven featured tenant logos are included with the site. Set "Logo" in WordPress to replace an included logo; tenants without a logo show their name in the home page strip.
 - The leasing broker link (set "Leasing link" on the center; until then Leasing goes to `/leasing/`).
 - Center coordinates (latitude/longitude) for structured data.

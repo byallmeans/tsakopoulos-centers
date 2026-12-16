@@ -55,7 +55,7 @@ add_filter(
 
 /**
  * Field definitions per post type. Each field is stored as post meta and shown in a meta box.
- * type: text | url | textarea | number | center | hours | map_id
+ * type: text | url | media | textarea | number | center | hours | map_id
  */
 function centers_fields() {
 	$hours = array( 'hours' => array( 'label' => 'Hours', 'type' => 'hours' ) );
@@ -88,7 +88,7 @@ function centers_fields() {
 				'street'        => array( 'label' => 'Street address', 'type' => 'text', 'help' => 'Leave empty to use the center’s address' ),
 				'phone'         => array( 'label' => 'Phone', 'type' => 'text' ),
 				'website'       => array( 'label' => 'Website', 'type' => 'url' ),
-				'logo_url'      => array( 'label' => 'Logo (media library URL, SVG or PNG)', 'type' => 'url' ),
+				'logo_url'      => array( 'label' => 'Logo', 'type' => 'media', 'help' => 'Choose or upload an image. Save the tenant to apply changes. Greenhaven tenants may show an included logo when this field is empty.' ),
 				'location_note' => array( 'label' => 'Where to find it', 'type' => 'textarea', 'help' => 'e.g. North side of the plaza, next to Dollar Tree' ),
 				'schema_type'   => array( 'label' => 'Business type (schema.org)', 'type' => 'text', 'help' => 'e.g. HardwareStore, Restaurant, Pharmacy. Leave empty for Store.' ),
 				'featured'      => array( 'label' => 'Show in home page logo strip (1 = yes)', 'type' => 'number' ),
@@ -221,10 +221,15 @@ add_action(
 	'admin_enqueue_scripts',
 	function ( $hook ) {
 		$screen = get_current_screen();
-		if ( ! in_array( $hook, array( 'post.php', 'post-new.php' ), true ) || ! $screen || 'tenant' !== $screen->post_type || 'greenhaven' !== get_option( 'centers_center_slug' ) ) {
+		if ( ! in_array( $hook, array( 'post.php', 'post-new.php' ), true ) || ! $screen || 'tenant' !== $screen->post_type ) {
 			return;
 		}
 		$asset_dir = __DIR__ . '/admin/';
+		wp_enqueue_media();
+		wp_enqueue_script( 'centers-logo-picker', plugins_url( 'admin/logo-picker.js', __FILE__ ), array(), filemtime( $asset_dir . 'logo-picker.js' ), true );
+		if ( 'greenhaven' !== get_option( 'centers_center_slug' ) ) {
+			return;
+		}
 		wp_enqueue_script( 'centers-map-picker', plugins_url( 'admin/map-picker.js', __FILE__ ), array(), filemtime( $asset_dir . 'map-picker.js' ), true );
 		wp_enqueue_style( 'centers-map-picker', plugins_url( 'admin/map-picker.css', __FILE__ ), array(), filemtime( $asset_dir . 'map-picker.css' ) );
 	}
@@ -247,6 +252,9 @@ function centers_render_meta_box( $post ) {
 		echo '</th><td>';
 		$value = get_post_meta( $post->ID, $key, true );
 		switch ( $field['type'] ) {
+			case 'media':
+				printf( '<div data-logo-picker><input class="regular-text" type="url" id="centers_%1$s" name="centers[%1$s]" value="%2$s"> <button type="button" class="button" data-logo-select>Choose or upload logo</button> <button type="button" class="button" data-logo-clear>Clear</button><p><img data-logo-preview src="%2$s" alt="Logo preview" style="max-width:200px;max-height:120px;object-fit:contain" %3$s></p></div>', esc_attr( $key ), esc_url( $value ), $value ? '' : 'hidden' );
+				break;
 			case 'map_id':
 				centers_render_map_picker( $post, $value, $map_error );
 				break;
@@ -415,7 +423,7 @@ function centers_save_meta( $post_id, $post ) {
 		foreach ( $keys as $meta_key ) {
 			$raw = $input[ $meta_key ] ?? '';
 			$val = match ( $field['type'] ) {
-				'url'      => esc_url_raw( trim( $raw ) ),
+				'url', 'media' => esc_url_raw( trim( $raw ) ),
 				'textarea' => sanitize_textarea_field( $raw ),
 				'hours'    => centers_clean_hours( $raw ),
 				default    => sanitize_text_field( $raw ),

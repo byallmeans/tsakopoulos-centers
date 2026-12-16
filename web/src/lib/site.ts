@@ -84,6 +84,7 @@ async function load(): Promise<Site> {
 
 function normalize(raw: any): Site {
   const categoryNames = new Map<string, string>(raw.categories.map((c: any) => [c.slug, c.name]));
+  const greenhavenLogos = new Set(['ace-hardware', 'dollar-tree', 'incredible-pets', 'round-table-pizza', 'taco-bell', 'walgreens']);
   const tenants: Tenant[] = raw.tenants
     .map((t: any) => ({
       slug: t.slug,
@@ -95,7 +96,7 @@ function normalize(raw: any): Site {
       street: t.street ?? null,
       phone: t.phone ?? null,
       website: t.website ?? null,
-      logoUrl: t.logoUrl ?? null,
+      logoUrl: t.logoUrl || (raw.center.slug === 'greenhaven' && greenhavenLogos.has(t.slug) ? `/images/greenhaven/tenants/${t.slug}.png` : null),
       locationNote: t.locationNote ?? null,
       schemaType: t.schemaType ?? null,
       featured: Boolean(t.featured),
