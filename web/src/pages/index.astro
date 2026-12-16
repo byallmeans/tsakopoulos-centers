@@ -17,6 +17,7 @@ const og = hero ? await getImage({ src: hero, width: 1200, format: 'jpeg' }) : u
 const title = `${c.name} | Shopping Center${c.address.city ? ` in ${c.address.city}` : ''}`;
 const description = c.intro ?? `Explore ${c.name}.`;
 const hasAddress = Boolean(c.address.street || cityLine(site));
+const categoryImages = new Set(['dining', 'grocery-essentials', 'health-personal-care', 'services', 'shops']);
 ---
 <Base site={site} title={title} description={description} image={og?.src} schema={graph(centerSchema(site, Astro.site!))}>
   <section class="hero">
@@ -53,7 +54,13 @@ const hasAddress = Boolean(c.address.street || cityLine(site));
       <h2 id="browse-title">What's here</h2>
       <ul>
         {site.categories.map((cat) => (
-          <li><a href={cat.path}>{cat.name} <span>{cat.count} {cat.count === 1 ? 'place' : 'places'}</span></a></li>
+          <li>
+            <a href={cat.path} class:list={[{ 'browse__card--image': categoryImages.has(cat.slug) }]} style={categoryImages.has(cat.slug) ? `--card-image: url('/images/categories/${cat.slug}.jpg')` : undefined}>
+              <span class="browse__name">{cat.name}</span>
+              <span class="browse__count">{cat.count} {cat.count === 1 ? 'place' : 'places'}</span>
+              <span class="browse__arrow"><Icon name="arrow" /></span>
+            </a>
+          </li>
         ))}
       </ul>
     </div>
@@ -93,11 +100,16 @@ const hasAddress = Boolean(c.address.street || cityLine(site));
 
   .browse { background: color-mix(in srgb, var(--paperAlt) 60%, var(--paper)); }
   .browse h2 { font-size: var(--step-3); }
-  .browse ul { list-style: none; padding: 0; margin: 2rem 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); column-gap: 3rem; border-top: 1px solid var(--line); }
-  .browse li { border-bottom: 1px solid var(--line); }
-  .browse a { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 1.1rem 1.5rem 1.1rem 0; text-decoration: none; font-size: var(--step-1); font-weight: 600; }
-  .browse a span { font-size: var(--step--1); font-weight: 450; }
-  .browse a:hover { text-decoration: underline; }
+  .browse ul { list-style: none; padding: 0; margin: 2rem 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1rem; }
+  .browse a { display: grid; grid-template-columns: 1fr auto; align-content: space-between; gap: 0.5rem 1rem; min-height: 12rem; height: 100%; padding: 1.5rem; border: 1px solid var(--line); border-radius: 1rem; background: var(--paper); text-decoration: none; transition: background-color 0.15s, border-color 0.15s; }
+  .browse a:hover, .browse a:focus-visible { background-color: color-mix(in srgb, var(--accent) 18%, var(--paper)); border-color: var(--brand); }
+  .browse a.browse__card--image { color: var(--white); background-color: var(--brandDeep); background-image: linear-gradient(rgb(16 34 26 / 0.55), rgb(16 34 26 / 0.55)), var(--card-image); background-size: cover; background-position: center; }
+  .browse a.browse__card--image:hover, .browse a.browse__card--image:focus-visible { background-image: linear-gradient(rgb(16 34 26 / 0.48), rgb(16 34 26 / 0.48)), var(--card-image); }
+  .browse__name { grid-column: 1 / -1; font-size: var(--step-1); font-weight: 600; }
+  .browse__count { align-self: end; font-size: var(--step--1); color: var(--ink-soft); }
+  .browse__card--image .browse__count { color: inherit; }
+  .browse__arrow { align-self: end; }
+  .browse__arrow :global(svg) { width: 1.4rem; height: 1.4rem; }
 
   @media (max-width: 60rem) { .visit__grid { grid-template-columns: 1fr; } }
 </style>
