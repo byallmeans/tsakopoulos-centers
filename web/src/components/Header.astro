@@ -14,7 +14,7 @@ const external = leasing.startsWith('http');
 ---
 <header class="header">
   <div class="header__inner wrap">
-    <a class="header__home" href="/" aria-label={`${site.center.name} home`}><Logo name={site.center.name} /></a>
+    <a class="header__home" href="/" aria-label={`${site.center.name} home`}><Logo name={site.center.name} slug={site.center.slug} /></a>
     <nav class="header__nav" aria-label="Main">
       <ul>
         {links.map((l) => (
