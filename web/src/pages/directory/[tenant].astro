@@ -91,7 +91,7 @@ const tel = t.phone?.replace(/[^\d+]/g, '');
   .tenant__photo--empty { display: grid; place-items: center; background: var(--brand); color: var(--accent); font-size: var(--step-3); font-weight: 650; text-align: center; padding: 2rem; letter-spacing: -0.02em; }
   .tenant__heading { display: flex; justify-content: space-between; gap: 1.5rem; align-items: start; }
   .tenant h1 { font-size: var(--step-4); font-weight: 650; max-width: 9em; }
-  .tenant__logo { width: 7.5rem; height: auto; background: var(--white); border: 1px solid var(--line); padding: 0.5rem; flex: none; }
+  .tenant__logo { width: 6rem; height: 4.4rem; object-fit: contain; background: var(--white); border: 1px solid var(--line); padding: 0.4rem; flex: none; }
   .tenant__facts { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; gap: 0.6rem; font-size: var(--step-1); font-weight: 550; }
   .tenant__facts li { display: grid; grid-template-columns: 1.25rem 1fr; gap: 0.6rem; align-items: start; }
   .tenant__facts svg { width: 1.15rem; margin-top: 0.3rem; color: var(--action); }
@@ -109,5 +109,8 @@ const tel = t.phone?.replace(/[^\d+]/g, '');
 
   @media (max-width: 52rem) {
     .tenant__top, .tenant__details, .find__grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 40rem) {
+    .tenant__logo { width: 4.8rem; height: 3.52rem; }
   }
 </style>
