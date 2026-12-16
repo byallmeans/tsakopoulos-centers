@@ -55,7 +55,7 @@ const categoryImages = new Set(['dining', 'grocery-essentials', 'health-personal
       <ul>
         {site.categories.map((cat) => (
           <li>
-            <a href={cat.path} class:list={[{ 'browse__card--image': categoryImages.has(cat.slug) }]} style={categoryImages.has(cat.slug) ? `--card-image: url('/images/categories/${cat.slug}.jpg')` : undefined}>
+            <a href={cat.path} class:list={[{ 'browse__card--image': cat.cardImageUrl || categoryImages.has(cat.slug) }]} style={cat.cardImageUrl || categoryImages.has(cat.slug) ? `--card-image: url(${JSON.stringify(cat.cardImageUrl || `/images/categories/${cat.slug}.jpg`)})` : undefined}>
               <span class="browse__name">{cat.name}</span>
               <span class="browse__count">{cat.count} {cat.count === 1 ? 'place' : 'places'}</span>
               <span class="browse__arrow"><Icon name="arrow" /></span>

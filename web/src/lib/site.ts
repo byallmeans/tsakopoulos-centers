@@ -48,7 +48,7 @@ export interface Tenant {
   categoryName: string | null;
 }
 
-export interface Category { slug: string; name: string; path: string; count: number }
+export interface Category { slug: string; name: string; path: string; count: number; cardImageUrl: string | null }
 export interface Page { slug: string; title: string; seoTitle: string | null; seoDescription: string | null; html: string; path: string }
 
 export interface Site {
@@ -114,6 +114,7 @@ function normalize(raw: any): Site {
       name: c.name,
       path: `/directory/category/${c.slug}/`,
       count: tenants.filter((t) => t.category === c.slug).length,
+      cardImageUrl: c.cardImageUrl || null,
     }))
     .filter((c: Category) => c.count > 0);
 
